@@ -47,9 +47,16 @@ export default function Preview() {
             margin: "0 auto",
             padding: 24,
             minHeight: "100vh",
+            // The app's lamplit-paper glow at night (globals.css), mirrored here.
+            boxShadow:
+              theme === "creative" && sky === "night"
+                ? "0 0 0 1px rgb(255 210 150 / 0.25), 0 0 90px rgb(255 160 80 / 0.22)"
+                : undefined,
             background:
               theme === "creative"
-                ? "#fbf5e6"
+                ? sky === "night"
+                  ? "#f1e4c6"
+                  : "#fbf5e6"
                 : mode === "dark"
                   ? "#111"
                   : undefined,

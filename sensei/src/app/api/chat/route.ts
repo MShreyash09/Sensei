@@ -19,7 +19,7 @@ import { DEFAULT_LANGUAGE, findLanguage } from "@/lib/languages";
 import { storeTurn } from "@/lib/history";
 import { STARTER_ANSWERS } from "@/lib/starter-answers";
 import { resolveRequestedModel } from "@/lib/models";
-import { ownsThread } from "@/lib/openui";
+import { deviceUserId, ownsThread } from "@/lib/openui";
 import { appTools } from "@/lib/tools";
 
 // The generated spec carries the library and its prompt options; generateSystemPrompt takes them separately.
@@ -28,8 +28,8 @@ const { promptOptions, ...library } = librarySpec;
 export const runtime = "nodejs";
 
 const GATEWAY = "https://api.thesys.dev/v1";
-const apiKey = requiredEnv("THESYS_API_KEY");
-const openai = createOpenAI({ baseURL: GATEWAY, apiKey });
+// Read when a request arrives, not when the module loads: `next build` loads this file without secrets.
+const gateway = () => createOpenAI({ baseURL: GATEWAY, apiKey: requiredEnv("THESYS_API_KEY") });
 
 /** Set once a device has had its free answer with image and web search. Readable by the page, for its note. */
 const FREE_SEARCH_COOKIE = "sensei_free_search";
@@ -59,7 +59,8 @@ export async function POST(req: Request) {
     return badRequest("threadId is required");
   }
 
-  if (!(await ownsThread(threadId, req.signal))) {
+  const userId = deviceUserId(req);
+  if (!userId || !(await ownsThread(threadId, userId, req.signal))) {
     return Response.json(
       { error: { message: "Thread not found" } },
       { status: 404 },
@@ -212,7 +213,7 @@ const DIRECT_DEFAULT = {
  * provider called directly (Gateway takes provider keys only per organization, not per request).
  */
 function chatModel(gatewayId: string, own: OwnKey | null) {
-  if (!own) return openai.chat(gatewayId);
+  if (!own) return gateway().chat(gatewayId);
   if (own.provider === "gateway")
     return createOpenAI({ baseURL: GATEWAY, apiKey: own.key }).chat(gatewayId);
   const [provider, name] = gatewayId.split("/");

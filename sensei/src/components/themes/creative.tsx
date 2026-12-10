@@ -102,20 +102,7 @@ export function Scene({ sky }: { sky: Sky }) {
         </radialGradient>
       </defs>
       <rect width="1600" height="900" fill="url(#scene-sky)" />
-      {sky === "night" && (
-        <g fill="#fff">
-          {STARS.map(([x, y, r], i) => (
-            <circle
-              key={i}
-              cx={x}
-              cy={y}
-              r={r}
-              className="scene-twinkle"
-              style={{ animationDelay: `${(i % 7) * 0.6}s` }}
-            />
-          ))}
-        </g>
-      )}
+      {sky === "night" && <NightSky />}
       <circle cx={orb[0]} cy={orb[1]} r="160" fill="url(#scene-glow)" />
       <circle
         cx={orb[0]}
@@ -123,14 +110,6 @@ export function Scene({ sky }: { sky: Sky }) {
         r={sky === "night" ? 34 : 46}
         fill={orb[2] as string}
       />
-      {sky === "night" && (
-        <circle
-          cx={(orb[0] as number) + 14}
-          cy={(orb[1] as number) - 8}
-          r="30"
-          style={{ fill: "var(--sky-top)" }}
-        />
-      )}
       <g fill="#fff" opacity={sky === "night" ? 0.12 : 0.7}>
         {[
           [120, 160, 1],
@@ -163,6 +142,7 @@ export function Scene({ sky }: { sky: Sky }) {
            M900 900 V780 H930 V730 L970 700 L1010 730 V760 H1040 V700 H1052 V660 H1064 V700 L1100 680 L1140 705 V760 H1180 V720 L1225 685 L1270 720 V770
            H1300 V740 L1340 712 L1380 740 V700 L1420 670 L1460 700 V760 H1500 V730 L1550 700 L1600 730 V900 Z"
       />
+      {sky === "night" && <Lanterns />}
       <g fill={lit ? "#f7c95b" : "#ffffff"} opacity={lit ? 0.95 : 0.35}>
         {[
           [52, 765],
@@ -186,10 +166,118 @@ export function Scene({ sky }: { sky: Sky }) {
           [1440, 720],
           [1530, 745],
         ].map(([x, y], i) => (
-          <rect key={i} x={x} y={y} width="10" height="14" rx="1" />
+          <rect
+            key={i}
+            x={x}
+            y={y}
+            width="10"
+            height="14"
+            rx="1"
+            className={sky === "night" ? "scene-flicker" : undefined}
+            style={{ animationDelay: `${(i * 1.7) % 6}s` }}
+          />
         ))}
       </g>
     </svg>
+  );
+}
+
+// Stars packed along the Milky Way's diagonal band, fixed like STARS.
+const BAND = Array.from({ length: 70 }, (_, i) => {
+  const t = i / 70;
+  return [
+    t * 1600,
+    40 + t * 380 + (((i * 61) % 90) - 45),
+    0.4 + ((i * 3) % 4) / 5,
+  ];
+});
+
+/** The night sky: a shimmering Milky Way, twinkling stars and two shooting stars. */
+function NightSky() {
+  return (
+    <g>
+      <defs>
+        <radialGradient id="scene-band">
+          <stop offset="0" stopColor="#e8dcff" stopOpacity=".28" />
+          <stop offset=".6" stopColor="#b9a4e8" stopOpacity=".1" />
+          <stop offset="1" stopColor="#b9a4e8" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id="scene-horizon" cx=".5" cy="1" r=".7">
+          <stop offset="0" stopColor="#ffb27a" stopOpacity=".45" />
+          <stop offset="1" stopColor="#ffb27a" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="scene-trail" x1="0" x2="1">
+          <stop offset="0" stopColor="#fff" stopOpacity="0" />
+          <stop offset="1" stopColor="#fff" />
+        </linearGradient>
+      </defs>
+      {/* the town's warm glow on the horizon */}
+      <rect y="380" width="1600" height="520" fill="url(#scene-horizon)" />
+      <ellipse
+        className="scene-shimmer"
+        cx="800"
+        cy="230"
+        rx="900"
+        ry="110"
+        transform="rotate(14 800 230)"
+        fill="url(#scene-band)"
+      />
+      <g fill="#fff">
+        {[...STARS, ...BAND].map(([x, y, r], i) => (
+          <circle
+            key={i}
+            cx={x}
+            cy={y}
+            r={r}
+            className="scene-twinkle"
+            style={{ animationDelay: `${(i % 9) * 0.5}s` }}
+          />
+        ))}
+      </g>
+      {[
+        [1300, 80, 0],
+        [700, 40, 6.5],
+      ].map(([x, y, delay], i) => (
+        <g key={i} transform={`translate(${x} ${y}) rotate(152)`}>
+          <line
+            className="scene-shoot"
+            x1="0"
+            x2="120"
+            stroke="url(#scene-trail)"
+            strokeWidth="2"
+            strokeLinecap="round"
+            style={{ animationDelay: `${delay}s` }}
+          />
+        </g>
+      ))}
+    </g>
+  );
+}
+
+/** Paper lanterns rising slowly from the rooftops. */
+function Lanterns() {
+  return (
+    <g>
+      <defs>
+        <radialGradient id="scene-lantern">
+          <stop offset="0" stopColor="#ffe1a1" />
+          <stop offset=".35" stopColor="#ffb054" stopOpacity=".8" />
+          <stop offset="1" stopColor="#ff8a3d" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      {[90, 260, 420, 560, 980, 1090, 1230, 1380, 1520].map((x, i) => (
+        <g
+          key={i}
+          className="scene-lantern"
+          style={{
+            animationDuration: `${22 + (i % 4) * 6}s`,
+            animationDelay: `${-i * 4.3}s`,
+          }}
+        >
+          <circle cx={x} cy={760} r={14 + (i % 3) * 3} fill="url(#scene-lantern)" />
+        </g>
+      ))}
+    </g>
   );
 }
 
