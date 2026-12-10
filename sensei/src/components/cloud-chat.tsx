@@ -5,6 +5,7 @@ import { MODEL_OPTIONS } from "@/lib/models";
 import { OPENUI_LOGO, STARTERS } from "@/lib/starters";
 import { ThemeProvider } from "@openuidev/intelligent-ui-library";
 import { library } from "@/lib/library";
+import { SettingsButton } from "@/components/settings";
 import { VoicePicker, useVoice } from "@/components/voice";
 import {
   AgentInterface,
@@ -49,6 +50,7 @@ export default function CloudChat() {
       >
         <AgentInterface.SidebarHeader agentName="神 Sensei" />
         <AgentInterface.SidebarFooter>
+          <SettingsButton />
           <AgentInterface.ThemeModeToggle mode={mode} onModeChange={setPreference} />
         </AgentInterface.SidebarFooter>
         <AgentInterface.MobileHeader

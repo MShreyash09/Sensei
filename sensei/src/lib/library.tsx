@@ -46,23 +46,30 @@ const SenseiSays = defineComponent({
     // The bubble retypes whenever its text changes, so it waits for the stream to finish.
     const streaming = useIsStreaming();
     const id = useId();
-    const { avatar, on, speakingId } = useVoice();
+    const { avatar, looks, on, speakingId, word, wordMs } = useVoice();
     const wasStreaming = useRef(streaming);
     // Speak once when this answer finishes streaming, not when an old chat reloads.
     useEffect(() => {
       if (wasStreaming.current && !streaming && useVoice.getState().on) speak(props.text ?? "", id);
       wasStreaming.current = streaming;
     }, [streaming, props.text, id]);
+    const mood = streaming ? "thought" : (props.mood ?? "speech");
     return (
-      <div className="flex items-start gap-3 pb-8">
+      // Bubble sits beside the avatar's face. Shout spikes reach ~12% past the bubble, so they get a wider gap.
+      <div className={`flex items-center py-4 ${mood === "shout" ? "gap-12" : "gap-6"}`}>
         <Avatar
+          size={96}
           variant={avatar}
+          look={looks[avatar]}
           speaking={on && speakingId === id}
+          word={word}
+          wordMs={wordMs}
           onClick={() => (stopSpeaking(), speak(props.text ?? "", id))}
         />
         <SpeechBubble
           key={streaming ? "typing" : "done"}
-          variant={streaming ? "thought" : (props.mood ?? "speech")}
+          variant={mood}
+          tail="none"
           trigger="mount"
           cps={45}
         >

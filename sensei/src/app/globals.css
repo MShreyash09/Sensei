@@ -94,3 +94,8 @@ strong {
 [data-openui-devtools-root] {
   font-variation-settings: normal;
 }
+
+/* Collapsed sidebar shows icons only. */
+.openui-agent-sidebar-container--collapsed .sensei-settings-label {
+  display: none;
+}
