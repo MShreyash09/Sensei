@@ -1,133 +1,108 @@
-This is an [OpenUI](https://openui.com) Cloud project bootstrapped with [`openui-cli`](https://openui.com/docs/chat/quick-start).
+# 師 Sensei
 
-## OpenUI: guide for coding agents
+**Ask anything. Get an answer you actually remember.**
 
-This project is built with [OpenUI](https://www.openui.com). Before changing it, read [AGENTS.md](AGENTS.md), the OpenUI guide for coding agents.
+Sensei is an AI tutor that answers with an interface, not a wall of text. Each question comes back as a short visual lesson: a title, a one-line hook from Sensei, illustrated panels that explain one idea at a time, a notebook for the deep detail, the key takeaway, and follow-up questions you can ask with one click. Sensei can also read the answer aloud, with lip sync, in 20 languages.
 
-## Setup
+Built for the [Burn The Chat](https://www.burnthechat.com) buildathon (Application track) with [OpenUI](https://www.openui.com) and [Kami UI](https://kamiui.me).
 
-The CLI writes `.env` for you. If you cloned the generated project elsewhere,
-run `pnpm generate:apiKey` to mint `THESYS_API_KEY`, then add `DEMO_USER_ID`
-and `APP_ID`. All backends use `THESYS_API_KEY`; no `OPENAI_API_KEY` is needed.
+## Three themes, one tutor
 
-## Getting Started
+Pick a theme in **Settings**. The same answer is drawn in a different visual language:
 
-Install dependencies, then run the development server:
+| Theme | Look | Made for |
+|---|---|---|
+| **Anime 神** | Manga chapter: hanko title stamp, speech bubbles, inked panels with real pictures, impact frame on the takeaway, hold-to-charge follow-up buttons | Anime fans, and anyone who learns best from stories |
+| **Professional** | Clean everyday chat: numbered step cards, tabbed notes, a callout for the takeaway, suggestion chips | Students, developers, work use |
+| **Creative** | An old-world travel journal over a painted town: postcards you flip to read, a leather journal, a wax-sealed letter, ticket-stub follow-ups. The sky follows your clock, and dark mode turns it to night | People who want learning to feel like a place |
 
-Use Node.js 24 for the Vercel Eve scaffold.
+## Features
 
-```bash
-pnpm install
-pnpm dev
+- **Generative UI answers.** The model writes [OpenUI Lang](https://www.openui.com/docs), and the browser renders it with Sensei's component library while it streams.
+- **Real pictures.** Sensei runs an image search before drawing the panels, so they show the actual thing you asked about.
+- **Short and long answers.** Simple questions get panels only. Detailed ones (how-tos, comparisons, code) keep the gist in at most 6 panels and move the depth into a tabbed notebook.
+- **Voice and languages.** Answers in 20 languages, including Hindi, Bengali, Tamil, Telugu, Marathi, Gujarati, Kannada, Malayalam, Punjabi, Urdu, Japanese, Korean, Chinese and Arabic. Sensei reads them aloud with the browser's own voices, and his mouth moves word by word.
+- **Your avatar.** A browser-drawn character for each theme, with skin, hair, eye and outfit colours and glasses you can change in Settings.
+- **Comfort settings.** Turn off impact flashes, change the voice, speed and pitch, or switch the model.
+- **Free to try.** The starter questions replay ready-made answers (no model call). Each device gets one answer with image and web search on the free tier. Visitors can add their own key to keep going.
+
+## How it works
+
+```
+Browser (Next.js + OpenUI AgentInterface)
+  │  question + model + language + theme (+ visitor key)
+  ▼
+/api/chat  ──►  OpenUI Gateway (or the visitor's provider)  ──►  OpenUI Lang stream
+  │                 └─ image_search / web_search tools
+  ▼
+Renderer draws Sensei's components while the answer streams
 ```
 
-For an npm project, use `npm install` and `npm run dev` instead.
+- `src/lib/library.tsx` defines the components the model can use (`ChapterTitle`, `SenseiSays`, `MangaPage`, `Notebook`, `KeyTakeaway`, `QuestButton`) on top of OpenUI's base library, plus Sensei's teaching rules. `npm run generate` turns it into `src/generated/spec.json`, which the server uses to build the system prompt.
+- Each component renders in the chosen theme: `src/components/kami/` (Anime), `src/components/themes/professional.tsx` and `src/components/themes/creative.tsx`.
+- `src/app/api/chat/route.ts` validates the request, picks the model, adds the theme and language rules, applies the free-search limit, and streams the answer back. Turns are saved to OpenUI Cloud, so chats reload from the sidebar.
+- `src/components/voice.tsx` handles read-aloud and lip sync; `src/components/avatar.tsx` draws the avatars.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Free tier and your own key
 
-You can start editing the page by modifying `src/app/api/chat/route.ts` and improving your agent
-by adding system prompts or tools. A LangGraph scaffold puts the implementation in
-`src/agent.ts` instead.
+Sensei runs on OpenUI Gateway's free models, which have daily call limits, and on a free monthly search quota. To keep a public demo alive:
 
-## Intelligent UI answers
+- Each device gets **one answer with image and web search**. After that, answers keep coming without pictures.
+- The **starter questions** are always free: they replay answers saved in `src/lib/starter-answers.ts`.
+- In **Settings → Your API key**, visitors can add their own key:
+  - an **OpenUI Gateway** key (`sk-th-…`, free at [console.thesys.dev](https://console.thesys.dev/keys)) brings pictures back to every answer, on their own search quota;
+  - an **OpenAI**, **Anthropic** or **Google** key runs answers on their own account, without pictures (search is billed through a Gateway key only).
 
-`src/lib/library.ts` re-exports `library` and `promptOptions` from
-`@openuidev/intelligent-ui-library` (pinned to `0.0.2`). Answers start with `Col` and
-use components such as `Title`, `Text`, `Table`, `Chart` and `Form`.
+The visitor's key stays in their browser. The server uses it for that one request and never stores or logs it.
 
-`pnpm generate` runs `openui generate src/lib/library.ts --spec --out src/generated/spec.json`.
-It runs automatically before `pnpm dev`. After changing the library or prompt options,
-run it before `pnpm build` too. The checked-in spec supplies the library and prompt
-options separately to `generateSystemPrompt({ cloud: true, library, promptOptions })` in every backend.
-To add rules, extend the exported `promptOptions` and spread the library's
-`additionalRules`; keep its default `examples`.
+## Run it locally
 
-The chat still uses `AgentInterface`, adapters, theming and styles from
-`@openuidev/react-ui`. The new library's `ThemeProvider` wraps the chat and receives
-the same `mode`, so answers follow both the system preference and the footer's
-light/dark toggle. Previously saved answers using old component names cannot render
-with this library; start a new chat.
-
-## Deploy
-
-From the project directory, deploy a preview with the pinned OpenUI CLI:
+Requirements: Node.js 22+ and an OpenUI Gateway secret key.
 
 ```bash
-pnpm run deploy
-pnpm run deploy -- --prod
+npm install
 ```
 
-When the project uses npm, replace `pnpm run` with `npm run` in both commands. The command deploys
-to Vercel. Allowlisted keys from `.env` / `.env.local` (including `THESYS_API_KEY`) are
-passed to that deployment unless you use `--skip-env`. Persist them on the Vercel project for later
-deploys.
+Create a `.env` file in this folder:
 
-## Framework deployments
+```bash
+THESYS_API_KEY=   # secret key (sk-th-…): run `npm run generate:apiKey` or create one at console.thesys.dev/keys
+DEMO_USER_ID=     # any id, e.g. demo-user; chat history is saved under it
+APP_ID=           # optional: keeps this app's chats apart from other apps on the same key
+```
 
-The Vercel AI SDK scaffold is a standard Next.js app: `streamText()` owns the
-agent loop and UIMessage stream, so the whole project can be deployed to Vercel.
+Then:
 
-LangGraph is the default backend. LangGraph and Vercel AI SDK use OpenUI Cloud
-Chat Completions and execute application tools inside the framework. These
-starters do not attach Responses-only provider tools.
+```bash
+npm run dev       # http://localhost:3000 (also regenerates the component spec)
+```
 
-## Tools
+Other scripts:
 
-- `get_weather`: current weather from Open-Meteo, the example to copy for your own tools. Every
-  backend ships it.
-- `web_search` and `image_search`: web and image search through the
-  [OpenUI Gateway Search API](https://www.openui.com/docs/gateway/api/web-search), from
-  `openui.search.tools()` in `@openuidev/server`. The LangGraph and Vercel AI SDK backends ship
-  them. Searches use credits, also with BYOK.
+| Script | What it does |
+|---|---|
+| `npm run generate` | Rebuilds `src/generated/spec.json` after you change `src/lib/library.tsx` |
+| `npm run build` / `npm start` | Production build and server |
+| `npm run lint` / `npm run typecheck` | ESLint and TypeScript checks |
+| `npm run deploy` | Deploy with the OpenUI CLI |
 
-`src/lib/tools/` holds `get_weather`'s code; the LangGraph agent, the Vercel AI SDK route and the
-Eve `agent/tools/` folder wrap it.
+Open `/preview` (for example `/preview?theme=creative&sky=night`) to see a hand-written sample answer in any theme without an API key.
 
-## Conversation storage
+## Tech stack
 
-The browser creates and reads conversations through `useOpenuiCloudStorage()`
-with a short-lived token from `/api/frontend-token`. The chat route checks the
-thread is this user's, then loads its earlier turns with
-`openui.langgraph.conversations.items.list` from `@openuidev/server`: only the
-browser's last message, the new question, is used. The LangGraph `afterAgent`
-middleware saves the complete new turn with `items.create` once after a
-successful run: user message, assistant messages, tool calls, and tool results.
-Persistence finishes before the stream ends; failed or stopped runs are not
-persisted.
+Next.js 16 · React 19 · OpenUI (`@openuidev/react-ui`, `react-lang`, `lang-core`, `server`, `intelligent-ui-library`) · OpenUI Gateway · Vercel AI SDK · Motion · Tailwind CSS v4 · Zustand · Web Speech API
 
-The model route sends the loaded history to stateless Chat Completions. The
-browser storage adapter does not write messages, so turns are not saved twice.
-Vercel AI SDK and Eve use their own generation paths; this LangGraph persistence
-hook does not apply to those overlays.
+## Notes
 
-Add a LangGraph checkpointer only for graph-specific durable state, interrupts,
-or resumable runs.
+- Sensei is an original character. The app doesn't use or imitate characters, names or designs from existing anime or manga.
+- Pictures come from image search and belong to their owners.
+- If you change the code with an AI coding agent, have it read [AGENTS.md](AGENTS.md) first.
 
-## Switching Models
+## Credits
 
-Use the model switcher in the chat header to choose a model for new messages. The starter keeps a
-hardcoded model list in `src/lib/models.tsx`, a curated subset of the
-[OpenUI Gateway models page](https://www.openui.com/cloud/gateway/models), and sends the selected
-`provider/model` id to `/api/chat`, which validates it against the same list. The list starts with
-the free Gemini models (marked with a `Free` badge; Gemini 4 Hydrogen is the default), followed by OpenAI, Anthropic, and Google
-models. Edit the list to add or remove models.
+- Manga components from [Kami UI](https://kamiui.me), my anime-style React component library.
+- Built on [OpenUI](https://www.openui.com) by Thesys.
 
-The built-in model ids are available on [models.dev's OpenRouter provider
-list](https://models.dev/providers/openrouter/).
+## License
 
-## SDK packages
-
-- `@openuidev/lang-core` — `generateSystemPrompt({ cloud: true })` used by the
-  `/api/chat` route.
-- `@openuidev/intelligent-ui-library` — the answer components, prompt options and answer theme.
-- `@openuidev/react-ui` — the chat UI runtime
-  (`AgentInterface`, `fetchLLM`, `ModelSwitcher`, storage/stream contracts).
-
-A devtools widget is available automatically in development.
-
-## Learn More
-
-To learn more about OpenUI, take a look at the following resources:
-
-- [OpenUI Documentation](https://openui.com/docs) - learn about OpenUI features and API.
-- [OpenUI GitHub repository](https://github.com/thesysdev/openui) - your feedback and contributions are welcome!
+[MIT](LICENSE) © 2026 Shreyash Mandlapure
