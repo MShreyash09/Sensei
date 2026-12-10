@@ -8,7 +8,7 @@ import { DEFAULT_LANGUAGE, LANGUAGES, findLanguage, type LanguageCode } from "@/
 
 export type AvatarStyle = "anime" | "professional" | "creative";
 
-type Settings = { on: boolean; lang: LanguageCode; voiceURI: string; rate: number; pitch: number; avatar: AvatarStyle };
+type Settings = { on: boolean; lang: LanguageCode; voiceURI: string; rate: number; pitch: number; avatar: AvatarStyle; impact: boolean };
 
 /** Voice settings (saved) + which bubble is talking right now (not saved). */
 export const useVoice = create<Settings & { speakingId: string; set: (p: Partial<Settings>) => void }>()(
@@ -20,6 +20,7 @@ export const useVoice = create<Settings & { speakingId: string; set: (p: Partial
       rate: 1,
       pitch: 1.1,
       avatar: "anime",
+      impact: true,
       speakingId: "",
       set,
     }),
@@ -27,7 +28,7 @@ export const useVoice = create<Settings & { speakingId: string; set: (p: Partial
       name: "sensei-voice",
       // Loaded after mount (VoicePicker) so the server render matches the first client render.
       skipHydration: true,
-      partialize: (s) => ({ on: s.on, lang: s.lang, voiceURI: s.voiceURI, rate: s.rate, pitch: s.pitch, avatar: s.avatar }),
+      partialize: (s) => ({ on: s.on, lang: s.lang, voiceURI: s.voiceURI, rate: s.rate, pitch: s.pitch, avatar: s.avatar, impact: s.impact }),
     },
   ),
 );
@@ -91,7 +92,7 @@ export function VoicePicker() {
     <details className="relative">
       <summary
         className="flex cursor-pointer list-none items-center gap-1 rounded-md px-2 py-1 text-sm font-semibold hover:opacity-80"
-        title="Avatar, language and voice"
+        title="Settings: avatar, language, voice, effects"
       >
         {v.on ? "🔊" : "🔇"} {lang.label}
       </summary>
@@ -99,6 +100,11 @@ export function VoicePicker() {
         <label className="flex items-center gap-2 font-semibold">
           <input type="checkbox" checked={v.on} onChange={(e) => (e.target.checked ? v.set({ on: true }) : (stopSpeaking(), v.set({ on: false })))} />
           Read answers aloud
+        </label>
+
+        <label className="flex items-center gap-2 font-semibold">
+          <input type="checkbox" checked={v.impact} onChange={(e) => v.set({ impact: e.target.checked })} />
+          Impact flashes (turn off if flashing bothers you)
         </label>
 
         <label className="grid gap-1">

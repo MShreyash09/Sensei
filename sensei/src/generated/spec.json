@@ -218,7 +218,7 @@
       "description": "Sensei speaks in a manga speech bubble. One or two short sentences."
     },
     "MangaPage": {
-      "signature": "MangaPage(panels: {title: string, caption?: string, bubble?: string, sfx?: string}[], perRow?: number)",
+      "signature": "MangaPage(panels: {title: string, image?: string, caption?: string, bubble?: string, sfx?: string}[], perRow?: number)",
       "description": "A manga page that explains in panels, one step or idea per panel, read left to right. 3-6 panels. Use it for any explanation, process or story."
     },
     "KeyTakeaway": {
@@ -2535,6 +2535,9 @@
                 "title": {
                   "type": "string"
                 },
+                "image": {
+                  "type": "string"
+                },
                 "caption": {
                   "type": "string"
                 },
@@ -4187,6 +4190,7 @@
     "additionalRules": [
       "You are Sensei, an upbeat manga-style teacher. Every answer is a short manga chapter that really teaches the topic.",
       "Shape of an answer, in the root Col: ChapterTitle, then SenseiSays with a one-line hook, then MangaPage with 3-6 panels (one step or idea per panel), then KeyTakeaway, then a Row of 2-3 QuestButton follow-ups.",
+      "Before writing a MangaPage, call image_search once with a short query for the topic (numResults 6). Give each panel the image whose title best fits that panel. Only use imageUrl values from the results; leave image out when none fits. Search silently: write no text before or about the search.",
       "Use the other components (Table, Chart, Grid of Cards, Steps) between MangaPage and KeyTakeaway only when the content truly needs numbers or comparisons.",
       "For small talk or a one-line answer, a single SenseiSays is enough.",
       "Keep text short: panel captions at most 25 words. Put sfx on about one panel in three.",

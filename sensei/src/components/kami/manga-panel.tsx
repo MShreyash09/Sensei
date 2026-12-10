@@ -50,12 +50,13 @@ const speedLines: CSSProperties = {
 
 export function MangaPanels({ rows, slant = 28, gap = 14, rowHeight = 300, accent = "#ff3d7f", className = "" }: MangaPanelsProps) {
   const reduce = useReducedMotion();
+  const pictures = rows.some((row) => row.some((p) => p.image));
   let n = 0;
   return (
     <div
       className={`flex flex-col bg-white ${className}`}
       // Vars live here so the rows' phone-width classes can override them (inline styles would win).
-      style={{ gap, padding: gap, "--g": `${gap}px`, "--h": `${rowHeight}px`, "--s": `${slant}px`, "--ml": `${gap - slant}px` } as CSSProperties}
+      style={{ gap, padding: gap, "--g": `${gap}px`, "--h": `${rowHeight}px`, "--s": `${slant}px`, "--ml": `${gap - slant}px`, "--mh": pictures ? "26rem" : "16rem" } as CSSProperties}
     >
       {rows.map((row, r) => {
         // Alternate the lean each row, like a real page.
@@ -113,7 +114,7 @@ function Panel({
   return (
     <Tag
       href={p.href}
-      className="group relative block bg-black p-[3px] outline-none transition-colors hover:bg-[var(--accent)] focus-visible:bg-[var(--accent)] max-sm:h-64 sm:basis-0"
+      className="group relative block bg-black p-[3px] outline-none transition-colors hover:bg-[var(--accent)] focus-visible:bg-[var(--accent)] max-sm:h-[var(--mh)] sm:basis-0"
       style={{ flexGrow: p.grow ?? 1, marginLeft: first ? 0 : "var(--ml)", clipPath: clip, "--accent": accent } as CSSProperties}
       initial={reduce ? false : { opacity: 0, y: 40, scale: 0.96 }}
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
@@ -121,16 +122,7 @@ function Panel({
       transition={{ duration: 0.6, delay: (index % 4) * 0.08, ease: [0.16, 1, 0.3, 1] }}
     >
       <div className="relative size-full overflow-hidden bg-white text-black" style={{ clipPath: clip }}>
-        {p.image ? (
-          <img
-            src={p.image}
-            alt={p.alt ?? ""}
-            loading="lazy"
-            className="absolute inset-0 size-full object-cover contrast-125 grayscale transition duration-700 group-hover:scale-105 group-hover:grayscale-0 group-focus-visible:grayscale-0"
-          />
-        ) : (
-          <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-neutral-200 to-neutral-400" />
-        )}
+        {!p.image && <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-neutral-200 to-neutral-400" />}
 
         {/* Screentone shading fades out as the panel comes alive */}
         <div
@@ -160,12 +152,39 @@ function Panel({
           </span>
         )}
 
-        <div className="relative flex h-full flex-col justify-between gap-3 py-3" style={{ paddingInline: "calc(var(--s) + 12px)" }}>
+        <div className="relative flex h-full flex-col justify-between gap-2 py-3" style={{ paddingInline: "calc(var(--s) + 12px)" }}>
           <h3 className="self-start border-2 border-black bg-white px-2 py-1 text-sm font-black uppercase tracking-wide shadow-[3px_3px_0_#000]">
             {p.title}
           </h3>
 
-          {p.bubble && (
+          {p.image && (
+            // The whole picture, letterboxed over a blurred copy of itself, so nothing is cropped.
+            <div className="relative min-h-0 flex-1 overflow-hidden border-2 border-black bg-black">
+              <img
+                src={p.image}
+                alt=""
+                aria-hidden
+                referrerPolicy="no-referrer"
+                className="absolute inset-0 size-full scale-110 object-cover opacity-60 blur-md grayscale transition duration-700 group-hover:grayscale-0"
+              />
+              <img
+                src={p.image}
+                alt={p.alt ?? ""}
+                loading="lazy"
+                referrerPolicy="no-referrer"
+                // Hotlinked search images can 404 or block us: hide the frame and keep the text.
+                onError={(e) => (e.currentTarget.parentElement!.style.display = "none")}
+                className="relative size-full object-contain contrast-125 grayscale transition duration-700 group-hover:grayscale-0 group-focus-visible:grayscale-0"
+              />
+              {p.bubble && (
+                <p className="absolute bottom-2 left-2 max-w-[75%] rounded-[50%] border-2 border-black bg-white px-4 py-2 text-center text-xs font-bold leading-snug">
+                  {p.bubble}
+                </p>
+              )}
+            </div>
+          )}
+
+          {p.bubble && !p.image && (
             <p className="relative max-w-[70%] self-center rounded-[50%] border-2 border-black bg-white px-5 py-3 text-center text-sm font-bold leading-snug">
               {p.bubble}
               <svg aria-hidden viewBox="0 0 20 16" className="absolute -bottom-[13px] left-[30%] w-5 overflow-visible">

@@ -81,6 +81,7 @@ const MangaPage = defineComponent({
     panels: z.array(
       z.object({
         title: z.string().describe("Narration box, 2-5 words"),
+        image: z.string().optional().describe("A real imageUrl from image_search results that shows this panel's idea. Never invent a URL"),
         caption: z.string().optional().describe("The explanation, at most 25 words"),
         bubble: z.string().optional().describe("A short line someone says, at most 10 words"),
         sfx: z.string().optional().describe('Sound effect, e.g. "ドン", "ゴゴゴ", "ZAP"'),
@@ -93,7 +94,9 @@ const MangaPage = defineComponent({
     const n = Math.min(Math.max(props.perRow ?? 2, 1), 3);
     const rows: MangaPanel[][] = [];
     for (let i = 0; i < panels.length; i += n) rows.push(panels.slice(i, i + n));
-    return <MangaPanels rows={rows} rowHeight={280} className="rounded-sm" />;
+    // Taller rows when panels carry pictures, so picture + caption both fit.
+    const tall = panels.some((p) => p.image);
+    return <MangaPanels rows={rows} rowHeight={tall ? 420 : 280} className="rounded-sm" />;
   },
 });
 
@@ -110,7 +113,7 @@ const KeyTakeaway = defineComponent({
     const [hit, setHit] = useState(false);
     // Only hits when this answer finishes streaming, not when an old chat reloads.
     useEffect(() => {
-      if (wasStreaming.current && !streaming) setHit(true);
+      if (wasStreaming.current && !streaming && useVoice.getState().impact) setHit(true);
       wasStreaming.current = streaming;
     }, [streaming]);
     return (
@@ -155,6 +158,7 @@ export const library = base.extend!({
 const senseiRules = [
   "You are Sensei, an upbeat manga-style teacher. Every answer is a short manga chapter that really teaches the topic.",
   "Shape of an answer, in the root Col: ChapterTitle, then SenseiSays with a one-line hook, then MangaPage with 3-6 panels (one step or idea per panel), then KeyTakeaway, then a Row of 2-3 QuestButton follow-ups.",
+  "Before writing a MangaPage, call image_search once with a short query for the topic (numResults 6). Give each panel the image whose title best fits that panel. Only use imageUrl values from the results; leave image out when none fits. Search silently: write no text before or about the search.",
   "Use the other components (Table, Chart, Grid of Cards, Steps) between MangaPage and KeyTakeaway only when the content truly needs numbers or comparisons.",
   "For small talk or a one-line answer, a single SenseiSays is enough.",
   "Keep text short: panel captions at most 25 words. Put sfx on about one panel in three.",

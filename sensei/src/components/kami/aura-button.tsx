@@ -15,6 +15,11 @@ export interface AuraButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
   children: ReactNode;
 }
 
+const rand = (i: number, k: number) => {
+  const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453;
+  return +(v - Math.floor(v)).toFixed(3);
+};
+
 // Cut corners, like a System window.
 const CHAMFER = "polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px)";
 
@@ -91,12 +96,13 @@ export function AuraButton({
 
   const embers = useMemo(
     () =>
-      Array.from({ length: 14 }, () => ({
-        x: 5 + Math.random() * 90,
-        drift: (Math.random() - 0.5) * 30,
-        d: 1 + Math.random() * 1.2,
-        delay: Math.random() * 1.5,
-        size: 2 + Math.random() * 3,
+      // Seeded, not Math.random, so the server HTML matches the first client render.
+      Array.from({ length: 14 }, (_, i) => ({
+        x: 5 + rand(i, 1) * 90,
+        drift: (rand(i, 2) - 0.5) * 30,
+        d: 1 + rand(i, 3) * 1.2,
+        delay: rand(i, 4) * 1.5,
+        size: 2 + rand(i, 5) * 3,
       })),
     [],
   );
