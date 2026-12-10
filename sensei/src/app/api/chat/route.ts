@@ -31,11 +31,13 @@ export async function POST(req: Request) {
     threadId,
     model: requestedModel,
     language = DEFAULT_LANGUAGE,
+    theme = "anime",
   } = (await req.json()) as {
     messages?: UIMessage[];
     threadId?: string;
     model?: unknown;
     language?: unknown;
+    theme?: unknown;
   };
 
   if (!Array.isArray(messages) || messages.length === 0) {
@@ -47,7 +49,10 @@ export async function POST(req: Request) {
   }
 
   if (!(await ownsThread(threadId, req.signal))) {
-    return Response.json({ error: { message: "Thread not found" } }, { status: 404 });
+    return Response.json(
+      { error: { message: "Thread not found" } },
+      { status: 404 },
+    );
   }
 
   const model = resolveRequestedModel(requestedModel);
@@ -60,6 +65,10 @@ export async function POST(req: Request) {
     return badRequest("language is not supported");
   }
 
+  if (typeof theme !== "string" || !Object.hasOwn(THEME_RULES, theme)) {
+    return badRequest("theme is not supported");
+  }
+
   const modelMessages = await convertToModelMessages(messages);
   const question = modelMessages.at(-1);
   if (question?.role !== "user") {
@@ -68,7 +77,10 @@ export async function POST(req: Request) {
 
   const result = streamText({
     model: openai.chat(model),
-    system: generateSystemPrompt({ cloud: true, library, promptOptions }) + languageRule(lang.name),
+    system:
+      generateSystemPrompt({ cloud: true, library, promptOptions }) +
+      THEME_RULES[theme as keyof typeof THEME_RULES] +
+      languageRule(lang.name),
     messages: modelMessages,
     tools: appTools,
     stopWhen: stepCountIs(5),
@@ -89,6 +101,17 @@ export async function POST(req: Request) {
     stream: toUIMessageStream({ stream: result.stream }),
   });
 }
+
+/** The chosen theme changes how answers look in the browser; this nudges the tone to match. */
+const THEME_RULES = {
+  anime: "",
+  professional: `
+
+Theme: professional. Speak like a calm, precise senior colleague: clear, friendly, no hype. Panels show as clean numbered step cards, so make each panel title a concrete step, without a number (the cards number themselves). Leave out sfx and keep SenseiSays to one plain sentence.`,
+  creative: `
+
+Theme: creative, an old-world European travel journal. Write like a well-travelled friend sending postcards home: warm, curious, with everyday real-life examples. Panels show as postcards (title on the front, caption on the back, bubble as a P.S.). Use no Japanese, kanji or sound effects in any visible text: the ChapterTitle kanji is never shown, so the title must name the topic, leave sfx out, and Notebook tabs are plain words.`,
+};
 
 function badRequest(message: string): Response {
   return Response.json({ error: { message } }, { status: 400 });

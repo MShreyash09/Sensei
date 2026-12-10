@@ -187,7 +187,7 @@ export function VoiceControls({ showAvatar = false, testId = "test" }: { showAva
 
       {showAvatar && (
         <label className="grid gap-1">
-          Avatar
+          Theme
           <select className={field} value={v.avatar} onChange={(e) => v.set({ avatar: e.target.value as AvatarStyle })}>
             <option value="anime">Anime 神</option>
             <option value="professional">Professional</option>

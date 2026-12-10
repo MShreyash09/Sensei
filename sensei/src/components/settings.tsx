@@ -5,10 +5,11 @@ import { useRef } from "react";
 import { Avatar, DEFAULT_LOOKS, SKIN_TONES, type AvatarStyle, type Look } from "@/components/avatar";
 import { VoiceControls, useVoice } from "@/components/voice";
 
-const STYLES: { id: AvatarStyle; name: string }[] = [
-  { id: "anime", name: "Anime 神" },
-  { id: "professional", name: "Professional" },
-  { id: "creative", name: "Creative" },
+/** Each theme restyles Sensei and every answer, not just the avatar. */
+const STYLES: { id: AvatarStyle; name: string; about: string }[] = [
+  { id: "anime", name: "Anime 神", about: "Manga panels, ink and impact frames" },
+  { id: "professional", name: "Professional", about: "Clean chat with cards and tabs" },
+  { id: "creative", name: "Creative", about: "A cozy study room with polaroids" },
 ];
 
 const section = "grid gap-3 border-t-2 border-black pt-4";
@@ -86,7 +87,7 @@ function SettingsPanel({ onClose }: { onClose: () => void }) {
         </section>
 
         <section className={section}>
-          <h3 className={heading}>Style</h3>
+          <h3 className={heading}>Theme</h3>
           <div className="grid grid-cols-3 gap-2">
             {STYLES.map((s) => (
               <button
@@ -100,6 +101,7 @@ function SettingsPanel({ onClose }: { onClose: () => void }) {
               >
                 <Avatar variant={s.id} look={v.looks[s.id]} speaking={false} size={64} />
                 {s.name}
+                <span className="text-center text-[11px] font-normal leading-tight text-neutral-600">{s.about}</span>
               </button>
             ))}
           </div>

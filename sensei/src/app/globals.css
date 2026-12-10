@@ -95,7 +95,63 @@ strong {
   font-variation-settings: normal;
 }
 
-/* Collapsed sidebar shows icons only. */
+/* Collapsed sidebar shows icons only: no Settings label, and no agent name (a bare text node beside the
+   logo, so it is hidden by zeroing the row's font size). */
 .openui-agent-sidebar-container--collapsed .sensei-settings-label {
   display: none;
+}
+.openui-agent-sidebar-header--collapsed .openui-agent-sidebar-header__top-row {
+  font-size: 0;
+}
+
+/* ---- Creative theme: a travel journal over a watercolour town ---------------------------------- */
+
+/* Sky colours by time of day; the scene and the creative avatar both read them. */
+[data-sky="dawn"] { --sky-top: #e9a98f; --sky-mid: #f6d2b4; --sky-low: #f9ead2; --hill: #b8a5a8; --roof: #6e5a66; }
+[data-sky="day"] { --sky-top: #7fb8e0; --sky-mid: #bfdcef; --sky-low: #f3ead2; --hill: #9fb79a; --roof: #6d6a72; }
+[data-sky="dusk"] { --sky-top: #4d4f86; --sky-mid: #d9876c; --sky-low: #f3c48c; --hill: #7a5f78; --roof: #3a2f45; }
+[data-sky="night"] { --sky-top: #0d1533; --sky-mid: #1f2a57; --sky-low: #3a4170; --hill: #232a4a; --roof: #12162a; }
+
+.scene-cloud { animation: scene-drift linear infinite alternate; }
+.scene-twinkle { animation: scene-twinkle 4s ease-in-out infinite; }
+@keyframes scene-drift { to { transform: translateX(160px); } }
+@keyframes scene-twinkle { 50% { opacity: 0.3; } }
+@media (prefers-reduced-motion: reduce) {
+  .scene-cloud, .scene-twinkle { animation: none; }
+}
+
+/* The scene shows through the chat; the reading column and welcome card are cream paper.
+   !important: react-ui's own panel backgrounds otherwise win. */
+[data-theme-style="creative"] .openui-agent-container { position: relative; z-index: 1; background: transparent !important; }
+[data-theme-style="creative"] .openui-agent-thread-container { background: transparent !important; }
+[data-theme-style="creative"] .openui-agent-sidebar-container { background: rgb(246 238 220 / 0.92) !important; color: #2b2118; }
+[data-theme-style="creative"] .openui-agent-thread-messages,
+[data-theme-style="creative"] .openui-agent-welcome-screen {
+  --openui-text-neutral-primary: #2b2118;
+  --openui-text-neutral-secondary: #7a5c3e;
+  color: #2b2118;
+  background: #fbf5e6;
+  border-radius: 6px;
+  box-shadow: 0 10px 30px rgb(40 25 10 / 0.3);
+}
+[data-theme-style="creative"] .openui-agent-thread-messages { padding: 16px 20px 24px; margin-block: 12px; }
+[data-theme-style="creative"] .openui-agent-welcome-screen { padding: 32px 24px; height: auto; margin-block: auto; }
+/* Header pickers sit on a paper chip so they read over any sky; the scroll fades use paper, not white. */
+[data-theme-style="creative"] .sensei-header-tools {
+  background: rgb(251 245 230 / 0.92);
+  color: #2b2118;
+  border-radius: 9999px;
+  padding: 2px 8px 2px 2px;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.2);
+}
+[data-theme-style="creative"] .openui-agent-thread-container { --openui-foreground: #fbf5e6; }
+/* Native controls (inputs, scrollbars) stay light on paper even when the page is in dark mode. */
+[data-theme-style="creative"] { color-scheme: light; }
+/* On the welcome screen the message column is empty: no paper sheet or fade under it. */
+[data-theme-style="creative"] .openui-agent-thread-container:has(.openui-agent-welcome-screen) .openui-agent-thread-messages {
+  background: none;
+  box-shadow: none;
+}
+[data-theme-style="creative"] .openui-agent-thread-container:has(.openui-agent-welcome-screen) .openui-agent-thread-scroll-container {
+  --openui-foreground: transparent;
 }

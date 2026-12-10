@@ -20,7 +20,7 @@ const paper: CSSProperties & Record<`--${string}`, string> = {
 };
 
 /** Markdown down to what a voice should say. */
-const plain = (md: string) =>
+export const plain = (md: string) =>
   md
     .replace(/```[\s\S]*?```/g, " ")
     .replace(/[#*_`>|]/g, "")

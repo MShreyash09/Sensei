@@ -10,7 +10,8 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: "Sensei: answers as manga",
-  description: "Ask anything and get a manga chapter back. Built with OpenUI and Kami UI.",
+  description:
+    "Ask anything and get a manga chapter back. Built with OpenUI and Kami UI.",
 };
 
 export default function RootLayout({
@@ -22,7 +23,15 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <head>
         {/* Kami UI's display font for kanji, seals and sound effects. */}
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@800&display=swap" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@800&display=swap"
+        />
+        {/* The Creative theme's travel-journal type: an old-style serif and a handwriting face. */}
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Caveat:wght@500;700&display=swap"
+        />
       </head>
       <body className={inter.className}>{children}</body>
     </html>

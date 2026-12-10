@@ -1,23 +1,65 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { library } from "@/lib/library";
+import { useVoice } from "@/components/voice";
+import { Scene, useSky } from "@/components/themes/creative";
+import type { AvatarStyle } from "@/components/avatar";
 import { ThemeProvider } from "@openuidev/intelligent-ui-library";
 import { Renderer } from "@openuidev/react-lang";
 
 // A hand-written Sensei answer: shows the components without an API key or model call.
-const SAMPLE = `root = Col([title, hook, page, takeaway, quests])
+const SAMPLE = `root = Col([title, hook, page, notes, takeaway, quests])
 title = ChapterTitle("電気", "How Electricity Reaches Your Room", "第一話 · Episode 1")
 hook = SenseiSays("Flip a switch and the lights come on instantly. But the power travelled hundreds of kilometres to get there!", "shout")
-page = MangaPage([{title: "The power plant", caption: "Spinning turbines push a magnet past copper coils. Moving magnetism makes electrons flow.", sfx: "ゴゴゴ"}, {title: "Step up", caption: "Transformers raise the voltage very high so less energy is lost as heat on the long trip.", bubble: "Hold on tight!"}, {title: "The long road", caption: "Transmission lines carry it across the country at hundreds of thousands of volts."}, {title: "Into your room", caption: "Near your home the voltage steps back down to a safe level, then flows through your switch.", sfx: "パッ"}])
+page = MangaPage([{title: "The power plant", caption: "Spinning turbines push a magnet past copper coils. Moving magnetism makes electrons flow.", sfx: "ゴゴゴ", image: "https://picsum.photos/id/1018/640/400"}, {title: "Step up", caption: "Transformers raise the voltage very high so less energy is lost as heat on the long trip.", bubble: "Hold on tight!"}, {title: "The long road", caption: "Transmission lines carry it across the country at hundreds of thousands of volts."}, {title: "Into your room", caption: "Near your home the voltage steps back down to a safe level, then flows through your switch.", sfx: "パッ"}])
+notes = Notebook("Grid notes", [{tab: "Voltage", heading: "Why high voltage?", body: "Power lost as heat is **I²R**. Raise the voltage and the current drops:\\n\\n- 10× the voltage\\n- 1/100 the loss", keyPoint: "Higher voltage means less current, so far less heat is wasted."}, {tab: "AC vs DC", heading: "Why AC?", body: "Transformers only work with alternating current.\\n\\n| | AC | DC |\\n|---|---|---|\\n| Transformers | yes | no |", keyPoint: "AC won because transformers make voltage easy to change."}])
 takeaway = KeyTakeaway("Electricity is a relay of pushed electrons, not a river of them.")
 quests = Row([QuestButton("Why AC not DC?", "Why does the grid use AC instead of DC?"), QuestButton("What is voltage?", "What is voltage, simply?")], 3)`;
 
+/** /preview?theme=professional&mode=dark */
 export default function Preview() {
+  const sky = useSky();
+  const theme = useVoice((s) => s.avatar);
+  const [mode, setMode] = useState<"light" | "dark">("light");
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const q = new URLSearchParams(location.search);
+    useVoice.setState({
+      avatar: (q.get("theme") as AvatarStyle) || "anime",
+      on: false,
+    });
+    // Query params exist only in the browser, so they're read after mount (dev-only page).
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (q.get("mode") === "dark") setMode("dark");
+    setReady(true);
+  }, []);
   return (
-    <ThemeProvider mode="light">
-      <main style={{ maxWidth: 760, margin: "0 auto", padding: 24 }}>
-        <Renderer library={library} response={SAMPLE} isStreaming={false} />
-      </main>
+    <ThemeProvider mode={mode}>
+      <div data-sky={sky}>
+        {theme === "creative" && <Scene sky={sky} />}
+        <main
+          data-theme-style={theme}
+          data-sky={sky}
+          style={{
+            position: "relative",
+            maxWidth: 760,
+            margin: "0 auto",
+            padding: 24,
+            minHeight: "100vh",
+            background:
+              theme === "creative"
+                ? "#fbf5e6"
+                : mode === "dark"
+                  ? "#111"
+                  : undefined,
+          }}
+        >
+          {ready && (
+            <Renderer library={library} response={SAMPLE} isStreaming={false} />
+          )}
+        </main>
+      </div>
     </ThemeProvider>
   );
 }
