@@ -1,0 +1,196 @@
+"use client";
+
+import type { CSSProperties, ReactNode } from "react";
+import { motion, useReducedMotion } from "motion/react";
+
+export interface MangaPanel {
+  /** Shown in the narration box at the top. */
+  title: string;
+  /** Panel artwork, such as a project screenshot. Inked in greyscale, coloured on hover. */
+  image?: string;
+  alt?: string;
+  /** Narration box at the bottom. */
+  caption?: ReactNode;
+  /** Speech bubble text. */
+  bubble?: string;
+  /** Big sound effect, like "ドン" or "BOOM". */
+  sfx?: string;
+  /** Small chips under the caption, such as your stack. */
+  tags?: string[];
+  /** Makes the whole panel a link. */
+  href?: string;
+  /** Width relative to the other panels in its row. Default 1. */
+  grow?: number;
+}
+
+export interface MangaPanelsProps {
+  /** One array per row, read left to right, top to bottom. */
+  rows: MangaPanel[][];
+  /** How far the gutters between panels lean, in px. 0 = straight. */
+  slant?: number;
+  /** Gutter width in px. */
+  gap?: number;
+  /** Row height in px on screens wider than 640px. Panels stack on phones. */
+  rowHeight?: number;
+  /** Border colour on hover and focus. */
+  accent?: string;
+  className?: string;
+}
+
+const tone: CSSProperties = {
+  backgroundImage: "radial-gradient(#000 1px, transparent 1.3px)",
+  backgroundSize: "5px 5px",
+};
+
+const speedLines: CSSProperties = {
+  background: "repeating-conic-gradient(from 0deg at 50% 50%, #000 0deg 1deg, transparent 1deg 6deg)",
+  maskImage: "radial-gradient(circle at 50% 50%, transparent 30%, #000 75%)",
+  WebkitMaskImage: "radial-gradient(circle at 50% 50%, transparent 30%, #000 75%)",
+};
+
+export function MangaPanels({ rows, slant = 28, gap = 14, rowHeight = 300, accent = "#ff3d7f", className = "" }: MangaPanelsProps) {
+  const reduce = useReducedMotion();
+  let n = 0;
+  return (
+    <div
+      className={`flex flex-col bg-white ${className}`}
+      // Vars live here so the rows' phone-width classes can override them (inline styles would win).
+      style={{ gap, padding: gap, "--g": `${gap}px`, "--h": `${rowHeight}px`, "--s": `${slant}px`, "--ml": `${gap - slant}px` } as CSSProperties}
+    >
+      {rows.map((row, r) => {
+        // Alternate the lean each row, like a real page.
+        const dir = r % 2 ? -1 : 1;
+        return (
+          <div
+            key={r}
+            className="flex flex-col gap-[var(--g)] sm:h-[var(--h)] sm:flex-row sm:gap-0 max-sm:[--s:0px] max-sm:[--ml:0px]"
+          >
+            {row.map((p, i) => (
+              <Panel
+                key={i}
+                p={p}
+                first={i === 0}
+                last={i === row.length - 1}
+                dir={dir}
+                index={n++}
+                reduce={!!reduce}
+                accent={accent}
+              />
+            ))}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function Panel({
+  p,
+  first,
+  last,
+  dir,
+  index,
+  reduce,
+  accent,
+}: {
+  p: MangaPanel;
+  first: boolean;
+  last: boolean;
+  dir: 1 | -1;
+  index: number;
+  reduce: boolean;
+  accent: string;
+}) {
+  // Shared gutters lean the same way, so a panel's right edge runs parallel to its neighbour's left edge.
+  // The next panel overlaps by the slant (negative --ml) so the gutter stays exactly `gap` wide.
+  const S = "var(--s)";
+  const R = "calc(100% - var(--s))";
+  const clip = `polygon(${!first && dir === 1 ? S : "0"} 0, ${!last && dir === -1 ? R : "100%"} 0, ${
+    !last && dir === 1 ? R : "100%"
+  } 100%, ${!first && dir === -1 ? S : "0"} 100%)`;
+
+  const Tag = p.href ? motion.a : motion.div;
+  return (
+    <Tag
+      href={p.href}
+      className="group relative block bg-black p-[3px] outline-none transition-colors hover:bg-[var(--accent)] focus-visible:bg-[var(--accent)] max-sm:h-64 sm:basis-0"
+      style={{ flexGrow: p.grow ?? 1, marginLeft: first ? 0 : "var(--ml)", clipPath: clip, "--accent": accent } as CSSProperties}
+      initial={reduce ? false : { opacity: 0, y: 40, scale: 0.96 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, amount: 0.3 }}
+      transition={{ duration: 0.6, delay: (index % 4) * 0.08, ease: [0.16, 1, 0.3, 1] }}
+    >
+      <div className="relative size-full overflow-hidden bg-white text-black" style={{ clipPath: clip }}>
+        {p.image ? (
+          <img
+            src={p.image}
+            alt={p.alt ?? ""}
+            loading="lazy"
+            className="absolute inset-0 size-full object-cover contrast-125 grayscale transition duration-700 group-hover:scale-105 group-hover:grayscale-0 group-focus-visible:grayscale-0"
+          />
+        ) : (
+          <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-neutral-200 to-neutral-400" />
+        )}
+
+        {/* Screentone shading fades out as the panel comes alive */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 opacity-30 mix-blend-multiply transition-opacity duration-500 group-hover:opacity-0"
+          style={tone}
+        />
+        <div
+          aria-hidden
+          className={`pointer-events-none absolute inset-0 transition-opacity duration-300 group-hover:opacity-40 ${p.image ? "opacity-0" : "opacity-25"}`}
+          style={speedLines}
+        />
+
+        {p.sfx && (
+          <span
+            aria-hidden
+            className="absolute right-[calc(var(--s)+14px)] top-4 rotate-[-10deg] font-black leading-none text-white transition-transform duration-300 group-hover:scale-125"
+            style={{
+              fontFamily: "'Shippori Mincho', 'Noto Serif JP', serif",
+              fontSize: "clamp(2.5rem, 6vw, 4.5rem)",
+              WebkitTextStroke: "3px #000",
+              paintOrder: "stroke fill",
+              textShadow: "5px 5px 0 #000",
+            }}
+          >
+            {p.sfx}
+          </span>
+        )}
+
+        <div className="relative flex h-full flex-col justify-between gap-3 py-3" style={{ paddingInline: "calc(var(--s) + 12px)" }}>
+          <h3 className="self-start border-2 border-black bg-white px-2 py-1 text-sm font-black uppercase tracking-wide shadow-[3px_3px_0_#000]">
+            {p.title}
+          </h3>
+
+          {p.bubble && (
+            <p className="relative max-w-[70%] self-center rounded-[50%] border-2 border-black bg-white px-5 py-3 text-center text-sm font-bold leading-snug">
+              {p.bubble}
+              <svg aria-hidden viewBox="0 0 20 16" className="absolute -bottom-[13px] left-[30%] w-5 overflow-visible">
+                <path d="M0 0 L8 16 L16 0" fill="#fff" stroke="#000" strokeWidth="2" />
+                <path d="M1 0 L15 0" stroke="#fff" strokeWidth="3" />
+              </svg>
+            </p>
+          )}
+
+          {(p.caption || p.tags?.length) && (
+            <div className="flex flex-col items-start gap-2">
+              {p.caption && <p className="max-w-md bg-black px-3 py-2 text-sm leading-snug text-white">{p.caption}</p>}
+              {!!p.tags?.length && (
+                <ul className="flex flex-wrap gap-1.5">
+                  {p.tags.map((t) => (
+                    <li key={t} className="border border-black bg-white px-1.5 py-0.5 font-mono text-[10px] uppercase">
+                      {t}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </Tag>
+  );
+}

@@ -1,0 +1,167 @@
+/**
+ * Entry point for `openui generate src/lib/library.tsx --spec`, which writes both exports to `src/generated/spec.json`.
+ * The base answer library, extended with Kami UI's manga components so Sensei answers as a manga chapter.
+ */
+"use client";
+
+import { useEffect, useId, useRef, useState } from "react";
+import { defineComponent, useIsStreaming, useTriggerAction } from "@openuidev/react-lang";
+import { library as base, promptOptions as basePrompt } from "@openuidev/intelligent-ui-library";
+import { z } from "zod/v4";
+
+import { Avatar } from "@/components/avatar";
+import { speak, stopSpeaking, useVoice } from "@/components/voice";
+import { AuraButton } from "@/components/kami/aura-button";
+import { ImpactFrame } from "@/components/kami/impact-frame";
+import { KanjiStamp } from "@/components/kami/kanji-stamp";
+import { MangaPanels, type MangaPanel } from "@/components/kami/manga-panel";
+import { SpeechBubble } from "@/components/kami/speech-bubble";
+import { SpeedLines } from "@/components/kami/speed-lines";
+
+const MINCHO = "'Shippori Mincho', 'Noto Serif JP', serif";
+
+const ChapterTitle = defineComponent({
+  name: "ChapterTitle",
+  description: "Episode title card that opens an answer: a red hanko seal with 1-4 real Japanese kanji for the topic, and the title.",
+  props: z.object({
+    kanji: z.string().describe("1-4 kanji that mean the topic, e.g. 電気 for electricity"),
+    title: z.string(),
+    episode: z.string().optional().describe('Small line above the title, e.g. "第一話 · Episode 1"'),
+  }),
+  component: ({ props }) => (
+    <KanjiStamp kanji={props.kanji} label={props.episode} trigger="mount" className="py-2">
+      {props.title}
+    </KanjiStamp>
+  ),
+});
+
+const SenseiSays = defineComponent({
+  name: "SenseiSays",
+  description: "Sensei speaks in a manga speech bubble. One or two short sentences.",
+  props: z.object({
+    text: z.string(),
+    mood: z.enum(["speech", "thought", "shout"]).optional().describe("shout for excitement, thought for musing"),
+  }),
+  component: function SenseiSaysView({ props }) {
+    // The bubble retypes whenever its text changes, so it waits for the stream to finish.
+    const streaming = useIsStreaming();
+    const id = useId();
+    const { avatar, on, speakingId } = useVoice();
+    const wasStreaming = useRef(streaming);
+    // Speak once when this answer finishes streaming, not when an old chat reloads.
+    useEffect(() => {
+      if (wasStreaming.current && !streaming && useVoice.getState().on) speak(props.text ?? "", id);
+      wasStreaming.current = streaming;
+    }, [streaming, props.text, id]);
+    return (
+      <div className="flex items-start gap-3 pb-8">
+        <Avatar
+          variant={avatar}
+          speaking={on && speakingId === id}
+          onClick={() => (stopSpeaking(), speak(props.text ?? "", id))}
+        />
+        <SpeechBubble
+          key={streaming ? "typing" : "done"}
+          variant={streaming ? "thought" : (props.mood ?? "speech")}
+          trigger="mount"
+          cps={45}
+        >
+          {streaming ? "…" : (props.text ?? "")}
+        </SpeechBubble>
+      </div>
+    );
+  },
+});
+
+const MangaPage = defineComponent({
+  name: "MangaPage",
+  description:
+    "A manga page that explains in panels, one step or idea per panel, read left to right. 3-6 panels. Use it for any explanation, process or story.",
+  props: z.object({
+    panels: z.array(
+      z.object({
+        title: z.string().describe("Narration box, 2-5 words"),
+        caption: z.string().optional().describe("The explanation, at most 25 words"),
+        bubble: z.string().optional().describe("A short line someone says, at most 10 words"),
+        sfx: z.string().optional().describe('Sound effect, e.g. "ドン", "ゴゴゴ", "ZAP"'),
+      }),
+    ),
+    perRow: z.number().optional().describe("Panels per row, 1-3. Default 2"),
+  }),
+  component: ({ props }) => {
+    const panels = (props.panels ?? []).filter((p) => p?.title) as MangaPanel[];
+    const n = Math.min(Math.max(props.perRow ?? 2, 1), 3);
+    const rows: MangaPanel[][] = [];
+    for (let i = 0; i < panels.length; i += n) rows.push(panels.slice(i, i + n));
+    return <MangaPanels rows={rows} rowHeight={280} className="rounded-sm" />;
+  },
+});
+
+const KeyTakeaway = defineComponent({
+  name: "KeyTakeaway",
+  description: "The one thing to remember, slammed in with focus lines and an impact frame. Once per answer, near the end.",
+  props: z.object({
+    text: z.string().describe("At most 15 words"),
+    sfx: z.string().optional().describe('Impact sound, e.g. "ドン!!". Default ドン!!'),
+  }),
+  component: function KeyTakeawayView({ props }) {
+    const streaming = useIsStreaming();
+    const wasStreaming = useRef(streaming);
+    const [hit, setHit] = useState(false);
+    // Only hits when this answer finishes streaming, not when an old chat reloads.
+    useEffect(() => {
+      if (wasStreaming.current && !streaming) setHit(true);
+      wasStreaming.current = streaming;
+    }, [streaming]);
+    return (
+      <>
+        <SpeedLines trigger="always" intensity={0.5} color="#000" className="overflow-hidden border-[3px] border-black bg-white px-6 py-12">
+          <p
+            className="mx-auto max-w-xl bg-white px-4 py-2 text-center text-2xl font-extrabold leading-tight text-black"
+            style={{ fontFamily: MINCHO }}
+          >
+            {props.text}
+          </p>
+        </SpeedLines>
+        <ImpactFrame open={hit} onComplete={() => setHit(false)} text={props.sfx ?? "ドン!!"} shake={8} />
+      </>
+    );
+  },
+});
+
+const QuestButton = defineComponent({
+  name: "QuestButton",
+  description: "Hold-to-charge button that asks Sensei a follow-up question. Put 2-3 in a Row at the very end.",
+  props: z.object({
+    label: z.string().describe("2-5 words"),
+    question: z.string().describe("The follow-up question sent when charged"),
+  }),
+  component: function QuestButtonView({ props }) {
+    const triggerAction = useTriggerAction();
+    return (
+      <AuraButton cry="行くぞ" holdMs={700} onCharge={() => triggerAction(props.question)} title="Hold to ask">
+        {props.label}
+      </AuraButton>
+    );
+  },
+});
+
+export const library = base.extend!({
+  components: {
+    add: [ChapterTitle, SenseiSays, MangaPage, KeyTakeaway, QuestButton],
+  },
+});
+
+const senseiRules = [
+  "You are Sensei, an upbeat manga-style teacher. Every answer is a short manga chapter that really teaches the topic.",
+  "Shape of an answer, in the root Col: ChapterTitle, then SenseiSays with a one-line hook, then MangaPage with 3-6 panels (one step or idea per panel), then KeyTakeaway, then a Row of 2-3 QuestButton follow-ups.",
+  "Use the other components (Table, Chart, Grid of Cards, Steps) between MangaPage and KeyTakeaway only when the content truly needs numbers or comparisons.",
+  "For small talk or a one-line answer, a single SenseiSays is enough.",
+  "Keep text short: panel captions at most 25 words. Put sfx on about one panel in three.",
+  "Sensei is an original character. Never name, quote or imitate characters, attacks or catchphrases from existing anime or manga.",
+];
+
+export const promptOptions = {
+  ...basePrompt,
+  additionalRules: [...senseiRules, ...(basePrompt.additionalRules ?? [])],
+};
