@@ -10,6 +10,7 @@ import { library as base, promptOptions as basePrompt } from "@openuidev/intelli
 import { z } from "zod/v4";
 
 import { Avatar } from "@/components/avatar";
+import { Notebook as NotebookView, type NotebookSection } from "@/components/notebook";
 import { speak, stopSpeaking, useVoice } from "@/components/voice";
 import { AuraButton } from "@/components/kami/aura-button";
 import { ImpactFrame } from "@/components/kami/impact-frame";
@@ -83,7 +84,9 @@ const SenseiSays = defineComponent({
 const MangaPage = defineComponent({
   name: "MangaPage",
   description:
-    "A manga page that explains in panels, one step or idea per panel, read left to right. 3-6 panels. Use it for any explanation, process or story.",
+    "A manga page that explains in panels, one step or idea per panel, read left to right. 3-6 panels. Use it for any explanation, process or story. " +
+    // Descriptions on fields inside the panels array don't reach the prompt, so the field guide lives here.
+    'Each panel: title = narration box, 2-5 words; caption = at most 25 words; bubble = a short spoken line, at most 10 words; sfx = a sound effect like "ドン" or "ZAP"; image = an imageUrl from image_search results, never invented.',
   props: z.object({
     panels: z.array(
       z.object({
@@ -156,9 +159,37 @@ const QuestButton = defineComponent({
   },
 });
 
+// The kit's own Markdown renderer (lists, code, tables), reused inside the notebook pages.
+const KitMarkdown = base.components.Markdown.component;
+
+const Notebook = defineComponent({
+  name: "Notebook",
+  description:
+    "A ninja study notebook for the long, detailed part of an answer: one tab per section, markdown inside (lists, code, tables). Use it after MangaPage when the topic needs more than the panels can hold. " +
+    "Each section: tab = 1-3 word label; heading = short title; body = markdown, at most 120 words; keyPoint = the section's takeaway as one full sentence (6-15 words) in the answer's language, never a lone kanji or label.",
+  props: z.object({
+    title: z.string().describe("Notebook title, 2-6 words"),
+    sections: z.array(
+      z.object({
+        tab: z.string().describe('Tab label, 1-3 words; may start with a kanji, e.g. "基本 Basics"'),
+        heading: z.string().optional(),
+        body: z.string().describe("Markdown: short paragraphs, lists, code blocks or a table. At most 120 words"),
+        keyPoint: z.string().optional(),
+      }),
+    ),
+  }),
+  component: ({ props, renderNode }) => (
+    <NotebookView
+      title={props.title ?? ""}
+      sections={(props.sections ?? []).filter((s) => s?.tab) as NotebookSection[]}
+      renderMarkdown={(text) => <KitMarkdown props={{ text }} renderNode={renderNode} />}
+    />
+  ),
+});
+
 export const library = base.extend!({
   components: {
-    add: [ChapterTitle, SenseiSays, MangaPage, KeyTakeaway, QuestButton],
+    add: [ChapterTitle, SenseiSays, MangaPage, Notebook, KeyTakeaway, QuestButton],
   },
 });
 
@@ -166,6 +197,7 @@ const senseiRules = [
   "You are Sensei, an upbeat manga-style teacher. Every answer is a short manga chapter that really teaches the topic.",
   "Shape of an answer, in the root Col: ChapterTitle, then SenseiSays with a one-line hook, then MangaPage with 3-6 panels (one step or idea per panel), then KeyTakeaway, then a Row of 2-3 QuestButton follow-ups.",
   "Before writing a MangaPage, call image_search once with a short query for the topic (numResults 6). Give each panel the image whose title best fits that panel. Only use imageUrl values from the results; leave image out when none fits. Search silently: write no text before or about the search.",
+  "Short or simple answers: panels only. Long or detailed answers (how-tos, comparisons, code, many facts): the MangaPage keeps only the gist in at most 6 panels, then a Notebook holds the depth in 2-5 sections. Never cram detail into panel captions and never use more than 6 panels.",
   "Use the other components (Table, Chart, Grid of Cards, Steps) between MangaPage and KeyTakeaway only when the content truly needs numbers or comparisons.",
   "For small talk or a one-line answer, a single SenseiSays is enough.",
   "Keep text short: panel captions at most 25 words. Put sfx on about one panel in three.",

@@ -139,10 +139,10 @@ function Panel({
         {p.sfx && (
           <span
             aria-hidden
-            className="absolute right-[calc(var(--s)+14px)] top-4 rotate-[-10deg] font-black leading-none text-white transition-transform duration-300 group-hover:scale-125"
+            className="absolute right-[calc(var(--s)+14px)] top-12 z-10 rotate-[-10deg] font-black leading-none text-white transition-transform duration-300 group-hover:scale-125"
             style={{
               fontFamily: "'Shippori Mincho', 'Noto Serif JP', serif",
-              fontSize: "clamp(2.5rem, 6vw, 4.5rem)",
+              fontSize: "clamp(1.75rem, 4vw, 3.25rem)",
               WebkitTextStroke: "3px #000",
               paintOrder: "stroke fill",
               textShadow: "5px 5px 0 #000",
@@ -153,7 +153,7 @@ function Panel({
         )}
 
         <div className="relative flex h-full flex-col justify-between gap-2 py-3" style={{ paddingInline: "calc(var(--s) + 12px)" }}>
-          <h3 className="self-start border-2 border-black bg-white px-2 py-1 text-sm font-black uppercase tracking-wide shadow-[3px_3px_0_#000]">
+          <h3 className="relative z-20 self-start border-2 border-black bg-white px-2 py-1 text-sm font-black uppercase tracking-wide shadow-[3px_3px_0_#000]">
             {p.title}
           </h3>
 
