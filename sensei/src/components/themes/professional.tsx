@@ -127,8 +127,9 @@ export function ProSteps({
 
 /** Whole picture in a 16:9 box over a blurred copy of itself; a numbered tile when there is none or it fails to load. */
 function Picture({ src, n }: { src?: string; n: number }) {
-  const [broken, setBroken] = useState(false);
-  if (!src || broken)
+  // The URL that failed: a half URL fails mid-stream, and the full one still gets its chance.
+  const [failed, setFailed] = useState("");
+  if (!src || src === failed)
     return (
       <div
         aria-hidden
@@ -154,7 +155,7 @@ function Picture({ src, n }: { src?: string; n: number }) {
         src={src}
         alt=""
         referrerPolicy="no-referrer"
-        onError={() => setBroken(true)}
+        onError={() => setFailed(src)}
         className="relative size-full object-contain"
       />
     </div>

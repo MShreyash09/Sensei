@@ -321,8 +321,9 @@ export function CrePostcards({
 
 function Postcard({ p, n }: { p: MangaPanel; n: number }) {
   const [back, setBack] = useState(false);
-  const [broken, setBroken] = useState(false);
-  const picture = p.image && !broken;
+  // The URL that failed: a half URL fails mid-stream, and the full one still gets its chance.
+  const [failed, setFailed] = useState("");
+  const picture = p.image && p.image !== failed;
   const face =
     "absolute inset-0 overflow-hidden rounded-sm border border-[#d8c6a6] shadow-[3px_4px_10px_rgb(60_40_20/0.25)] [backface-visibility:hidden]";
   return (
@@ -353,7 +354,7 @@ function Postcard({ p, n }: { p: MangaPanel; n: number }) {
                   src={p.image}
                   alt=""
                   referrerPolicy="no-referrer"
-                  onError={() => setBroken(true)}
+                  onError={() => setFailed(p.image ?? "")}
                   className="relative size-full object-contain [filter:sepia(.25)_saturate(1.05)]"
                 />
               </>

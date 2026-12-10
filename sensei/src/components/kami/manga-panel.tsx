@@ -1,12 +1,12 @@
 "use client";
 
-import type { CSSProperties, ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
 
 export interface MangaPanel {
   /** Shown in the narration box at the top. */
   title: string;
-  /** Panel artwork, such as a project screenshot. Inked in greyscale, coloured on hover. */
+  /** Panel artwork, such as a project screenshot. Shown in full colour (touch screens have no hover to reveal it). */
   image?: string;
   alt?: string;
   /** Narration box at the bottom. */
@@ -110,6 +110,10 @@ function Panel({
     !last && dir === 1 ? R : "100%"
   } 100%, ${!first && dir === -1 ? S : "0"} 100%)`;
 
+  // The URL that failed to load. While an answer streams, the URL can arrive in pieces, so a half URL fails
+  // first; remembering which one failed lets the full URL load when it arrives.
+  const [failed, setFailed] = useState("");
+  const image = p.image && p.image !== failed ? p.image : undefined;
   const Tag = p.href ? motion.a : motion.div;
   return (
     <Tag
@@ -118,11 +122,12 @@ function Panel({
       style={{ flexGrow: p.grow ?? 1, marginLeft: first ? 0 : "var(--ml)", clipPath: clip, "--accent": accent } as CSSProperties}
       initial={reduce ? false : { opacity: 0, y: 40, scale: 0.96 }}
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: true, amount: 0.3 }}
+      // A sliver in view is enough: tall phone panels would otherwise stay hidden until mostly on screen.
+      viewport={{ once: true, amount: 0.05 }}
       transition={{ duration: 0.6, delay: (index % 4) * 0.08, ease: [0.16, 1, 0.3, 1] }}
     >
       <div className="relative size-full overflow-hidden bg-white text-black" style={{ clipPath: clip }}>
-        {!p.image && <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-neutral-200 to-neutral-400" />}
+        {!image && <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-neutral-200 to-neutral-400" />}
 
         {/* Screentone shading fades out as the panel comes alive */}
         <div
@@ -132,7 +137,7 @@ function Panel({
         />
         <div
           aria-hidden
-          className={`pointer-events-none absolute inset-0 transition-opacity duration-300 group-hover:opacity-40 ${p.image ? "opacity-0" : "opacity-25"}`}
+          className={`pointer-events-none absolute inset-0 transition-opacity duration-300 group-hover:opacity-40 ${image ? "opacity-0" : "opacity-25"}`}
           style={speedLines}
         />
 
@@ -157,24 +162,24 @@ function Panel({
             {p.title}
           </h3>
 
-          {p.image && (
+          {image && (
             // The whole picture, letterboxed over a blurred copy of itself, so nothing is cropped.
             <div className="relative min-h-0 flex-1 overflow-hidden border-2 border-black bg-black">
               <img
-                src={p.image}
+                src={image}
                 alt=""
                 aria-hidden
                 referrerPolicy="no-referrer"
-                className="absolute inset-0 size-full scale-110 object-cover opacity-60 blur-md grayscale transition duration-700 group-hover:grayscale-0"
+                className="absolute inset-0 size-full scale-110 object-cover opacity-60 blur-md"
               />
               <img
-                src={p.image}
+                src={image}
                 alt={p.alt ?? ""}
                 loading="lazy"
                 referrerPolicy="no-referrer"
-                // Hotlinked search images can 404 or block us: hide the frame and keep the text.
-                onError={(e) => (e.currentTarget.parentElement!.style.display = "none")}
-                className="relative size-full object-contain contrast-125 grayscale transition duration-700 group-hover:grayscale-0 group-focus-visible:grayscale-0"
+                // Hotlinked search images can 404 or block us: drop the frame and keep the text.
+                onError={() => setFailed(image)}
+                className="relative size-full object-contain"
               />
               {p.bubble && (
                 <p className="absolute bottom-2 left-2 max-w-[75%] rounded-[50%] border-2 border-black bg-white px-4 py-2 text-center text-xs font-bold leading-snug">
@@ -184,7 +189,7 @@ function Panel({
             </div>
           )}
 
-          {p.bubble && !p.image && (
+          {p.bubble && !image && (
             <p className="relative max-w-[70%] self-center rounded-[50%] border-2 border-black bg-white px-5 py-3 text-center text-sm font-bold leading-snug">
               {p.bubble}
               <svg aria-hidden viewBox="0 0 20 16" className="absolute -bottom-[13px] left-[30%] w-5 overflow-visible">

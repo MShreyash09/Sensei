@@ -1,18 +1,19 @@
 "use client";
 
+import { useEffect, type CSSProperties } from "react";
+
 import { usePersistedModel } from "@/hooks/use-persisted-model";
-import { MODEL_OPTIONS } from "@/lib/models";
 import { OPENUI_LOGO, STARTERS } from "@/lib/starters";
 import { ThemeProvider } from "@openuidev/intelligent-ui-library";
 import { library } from "@/lib/library";
 import { Avatar } from "@/components/avatar";
 import { SettingsButton } from "@/components/settings";
 import { Scene, useSky } from "@/components/themes/creative";
-import { VoicePicker, useVoice } from "@/components/voice";
+import { useVoice } from "@/components/voice";
+import { openSettings, useFreeSearchUsed, useUserKey } from "@/lib/user-key";
 import {
   AgentInterface,
   fetchLLM,
-  ModelSwitcher,
   useOpenuiCloudStorage,
   useThemeModePreference,
   vercelAIAdapter,
@@ -25,7 +26,19 @@ export default function CloudChat() {
   const { setPreference, mode } = useThemeModePreference();
   const [selectedModel, setSelectedModel] = usePersistedModel();
   const language = useVoice((s) => s.lang);
+  // Saved voice and theme settings load after mount, so the server render matches the first client render.
+  useEffect(() => {
+    useVoice.persist.rehydrate();
+  }, []);
   const theme = useVoice((s) => s.avatar);
+  const userKey = useUserKey();
+  const freeUsed = useFreeSearchUsed();
+  // The free-tier limit, said up front on the welcome screen and again once it's spent.
+  const freeNote = userKey
+    ? undefined
+    : freeUsed
+      ? "This device has used its free picture and web search. Answers keep coming without pictures; add your own API key in Settings for more."
+      : "Free demo: because of free-tier limits, each device gets 1 answer with real pictures and web search. The starter examples are always free.";
   const look = useVoice((s) => s.looks[s.avatar]);
   const clockSky = useSky();
   // Creative is paper on a painted town: its pages stay light, and dark mode turns the sky to night instead.
@@ -38,7 +51,7 @@ export default function CloudChat() {
     url: "/api/chat",
     streamAdapter: vercelAIAdapter(),
     messageFormat: vercelAIMessageFormat,
-    body: { model: selectedModel, language, theme },
+    body: { model: selectedModel, language, theme, userKey },
   });
 
   const storage = useOpenuiCloudStorage({
@@ -78,7 +91,19 @@ export default function CloudChat() {
 
   return (
     // The chosen theme, for theme-scoped styles in globals.css. `contents` keeps the chat's own layout.
-    <div data-theme-style={theme} data-sky={sky} className="contents">
+    <div
+      data-theme-style={theme}
+      data-sky={sky}
+      className="contents"
+      // The free-tier note, shown small under the starters by globals.css.
+      style={
+        freeNote
+          ? ({
+              "--sensei-free-note": JSON.stringify(freeNote),
+            } as CSSProperties)
+          : undefined
+      }
+    >
       {theme === "creative" && <Scene sky={sky} />}
       <ThemeProvider mode={uiMode}>
         <AgentInterface
@@ -93,36 +118,32 @@ export default function CloudChat() {
             agentName={theme === "anime" ? "神 Sensei" : "Sensei"}
           />
           <AgentInterface.SidebarFooter>
-            <SettingsButton />
+            <SettingsButton
+              model={selectedModel}
+              onModelChange={setSelectedModel}
+            />
             <AgentInterface.ThemeModeToggle
               mode={mode}
               onModeChange={setPreference}
             />
           </AgentInterface.SidebarFooter>
-          <AgentInterface.MobileHeader
-            agentName=""
-            logo={
-              <div className="sensei-header-tools flex items-center gap-1">
-                <ModelSwitcher
-                  models={MODEL_OPTIONS}
-                  value={selectedModel}
-                  onValueChange={setSelectedModel}
-                />
-                <VoicePicker />
-              </div>
-            }
-          />
+          {/* Model, language and voice live in Settings, so the headers stay clean. */}
+          <AgentInterface.MobileHeader agentName="Sensei" />
           <AgentInterface.ThreadHeader
             showChatTitle={false}
             start={
-              <div className="sensei-header-tools flex items-center gap-1">
-                <ModelSwitcher
-                  models={MODEL_OPTIONS}
-                  value={selectedModel}
-                  onValueChange={setSelectedModel}
-                />
-                <VoicePicker />
-              </div>
+              freeUsed && !userKey ? (
+                <p className="sensei-free-note flex items-center gap-2 rounded-full border border-black/10 bg-white/90 px-3 py-1 text-xs text-neutral-800 shadow-sm">
+                  <span>Free picture search used on this device</span>
+                  <button
+                    type="button"
+                    onClick={openSettings}
+                    className="font-semibold underline"
+                  >
+                    Add your key
+                  </button>
+                </p>
+              ) : undefined
             }
           />
           <AgentInterface.Welcome

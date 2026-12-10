@@ -136,14 +136,7 @@ strong {
 }
 [data-theme-style="creative"] .openui-agent-thread-messages { padding: 16px 20px 24px; margin-block: 12px; }
 [data-theme-style="creative"] .openui-agent-welcome-screen { padding: 32px 24px; height: auto; margin-block: auto; }
-/* Header pickers sit on a paper chip so they read over any sky; the scroll fades use paper, not white. */
-[data-theme-style="creative"] .sensei-header-tools {
-  background: rgb(251 245 230 / 0.92);
-  color: #2b2118;
-  border-radius: 9999px;
-  padding: 2px 8px 2px 2px;
-  box-shadow: 0 2px 8px rgb(0 0 0 / 0.2);
-}
+/* The scroll fades use paper, not white. */
 [data-theme-style="creative"] .openui-agent-thread-container { --openui-foreground: #fbf5e6; }
 /* Native controls (inputs, scrollbars) stay light on paper even when the page is in dark mode. */
 [data-theme-style="creative"] { color-scheme: light; }
@@ -154,4 +147,16 @@ strong {
 }
 [data-theme-style="creative"] .openui-agent-thread-container:has(.openui-agent-welcome-screen) .openui-agent-thread-scroll-container {
   --openui-foreground: transparent;
+}
+
+/* The free-tier note sits at the bottom of the welcome screen, under the starters, in small print. */
+.openui-agent-welcome-screen::after {
+  content: var(--sensei-free-note, none);
+  max-width: 34rem;
+  margin: 28px auto 0;
+  padding: 0 16px;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+  opacity: 0.6;
 }
