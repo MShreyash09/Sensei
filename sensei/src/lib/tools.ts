@@ -18,3 +18,16 @@ export const appTools = {
 } as const;
 
 export const appToolNames = new Set(Object.keys(appTools));
+
+/** Reserve the call before executing so parallel calls share the same limit. */
+export function oncePerAnswer(tool: typeof appTools.image_search) {
+  let used = false;
+  return {
+    ...tool,
+    async execute(...args: Parameters<typeof tool.execute>) {
+      if (used) return "Search already attempted. Continue with the available results.";
+      used = true;
+      return tool.execute(...args);
+    },
+  };
+}

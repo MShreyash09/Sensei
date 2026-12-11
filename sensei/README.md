@@ -24,7 +24,7 @@ Pick a theme in **Settings**. The same answer is drawn in a different visual lan
 - **Voice and languages.** Answers in 20 languages, including Hindi, Bengali, Tamil, Telugu, Marathi, Gujarati, Kannada, Malayalam, Punjabi, Urdu, Japanese, Korean, Chinese and Arabic. Sensei reads them aloud with the browser's own voices, and his mouth moves word by word.
 - **Your avatar.** A browser-drawn character for each theme, with skin, hair, eye and outfit colours and glasses you can change in Settings.
 - **Comfort settings.** Turn off impact flashes, change the voice, speed and pitch, or switch the model.
-- **Free to try.** The starter questions replay ready-made answers (no model call). Each device gets one answer with image and web search on the free tier. Visitors can add their own key to keep going.
+- **Free to try.** The starter questions replay ready-made answers (no model call). Each browser gets five search-enabled answers per UTC day. Visitors can add their own key to keep going.
 
 ## How it works
 
@@ -47,11 +47,11 @@ Renderer draws Sensei's components while the answer streams
 
 Sensei runs on OpenUI Gateway's free models, which have daily call limits, and on a free monthly search quota. To keep a public demo alive:
 
-- Each device gets **one answer with image and web search**. After that, answers keep coming without pictures.
+- Each browser gets **five search-enabled answers per UTC day**, each with up to one image search and one web search. After that, answers keep coming without pictures.
 - The **starter questions** are always free: they replay answers saved in `src/lib/starter-answers.ts`.
 - In **Settings → Your API key**, visitors can add their own key:
   - an **OpenUI Gateway** key (`sk-th-…`, free at [console.thesys.dev](https://console.thesys.dev/keys)) brings pictures back to every answer, on their own search quota;
-  - an **OpenAI**, **Anthropic** or **Google** key runs answers on their own account, without pictures (search is billed through a Gateway key only).
+  - an **OpenAI**, **Anthropic** or **Google** key runs answers on their own account, with search subject to the daily demo allowance.
 
 The visitor's key stays in their browser. The server uses it for that one request and never stores or logs it.
 

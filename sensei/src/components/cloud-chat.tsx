@@ -10,7 +10,7 @@ import { Avatar } from "@/components/avatar";
 import { SettingsButton } from "@/components/settings";
 import { Scene, useSky } from "@/components/themes/creative";
 import { useVoice } from "@/components/voice";
-import { openSettings, useFreeSearchUsed, useUserKey } from "@/lib/user-key";
+import { openSettings, useSearchRemaining, useUserKey } from "@/lib/user-key";
 import {
   AgentInterface,
   fetchLLM,
@@ -32,13 +32,10 @@ export default function CloudChat() {
   }, []);
   const theme = useVoice((s) => s.avatar);
   const userKey = useUserKey();
-  const freeUsed = useFreeSearchUsed();
-  // The free-tier limit, said up front on the welcome screen and again once it's spent.
-  const freeNote = userKey
-    ? undefined
-    : freeUsed
-      ? "This device has used its free picture and web search. Answers keep coming without pictures; add your own API key in Settings for more."
-      : "Free demo: because of free-tier limits, each device gets 1 answer with real pictures and web search. The starter examples are always free.";
+  const remaining = useSearchRemaining();
+  const usesOwnSearch = userKey.trim().startsWith("sk-th-");
+  const quotaLabel = remaining + " search-enabled " + (remaining === 1 ? "answer" : "answers") + " left today";
+  const freeNote = usesOwnSearch ? undefined : quotaLabel + ". Resets at midnight UTC. Starter lessons are free.";
   const look = useVoice((s) => s.looks[s.avatar]);
   const clockSky = useSky();
   // Creative is paper on a painted town: its pages stay light, and dark mode turns the sky to night instead.
@@ -49,6 +46,10 @@ export default function CloudChat() {
   // decodes it with the SDK's own adapter and message format.
   const llm = fetchLLM({
     url: "/api/chat",
+    // Serialize until response headers arrive so simultaneous tabs see the latest quota cookie.
+    fetch: async (input, init) => navigator.locks
+      ? navigator.locks.request("sensei-search-quota", () => fetch(input, init))
+      : fetch(input, init),
     streamAdapter: vercelAIAdapter(),
     messageFormat: vercelAIMessageFormat,
     body: { model: selectedModel, language, theme, userKey },
@@ -132,16 +133,16 @@ export default function CloudChat() {
           <AgentInterface.ThreadHeader
             showChatTitle={false}
             start={
-              freeUsed && !userKey ? (
+              !usesOwnSearch ? (
                 <p className="sensei-free-note flex items-center gap-2 rounded-full border border-black/10 bg-white/90 px-3 py-1 text-xs text-neutral-800 shadow-sm">
-                  <span>Free picture search used on this device</span>
-                  <button
+                  <span aria-live="polite">{quotaLabel}</span>
+                  {remaining === 0 && <button
                     type="button"
                     onClick={openSettings}
                     className="font-semibold underline"
                   >
                     Add your key
-                  </button>
+                  </button>}
                 </p>
               ) : undefined
             }

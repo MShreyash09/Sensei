@@ -264,8 +264,7 @@ function ApiKeySection() {
     <section className={section}>
       <h3 className={heading}>Your API key</h3>
       <p className="text-xs leading-relaxed text-neutral-700">
-        Free demo: each device gets one answer with real pictures and web
-        search. Add your own key to keep going. An <b>OpenUI Gateway</b> key
+        Free demo: each browser gets five search-enabled answers per day. Starter lessons are free. Add your own key to keep going. An <b>OpenUI Gateway</b> key
         (free at{" "}
         <a
           className="underline"
@@ -276,7 +275,7 @@ function ApiKeySection() {
           console.thesys.dev
         </a>
         ) brings pictures to every answer. An <b>OpenAI, Anthropic or Google</b>{" "}
-        key runs answers on your account, without pictures. Your key stays in
+        key runs answers on your account and uses the daily demo allowance for search. Your key stays in
         this browser and is never saved on our server.
       </p>
       {saved ? (

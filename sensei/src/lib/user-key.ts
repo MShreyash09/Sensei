@@ -1,5 +1,6 @@
 "use client";
 
+import { DAILY_SEARCH_LIMIT, dailySearchQuota } from "./search-quota";
 import { useSyncExternalStore } from "react";
 
 /**
@@ -47,16 +48,15 @@ export function keyProvider(key: string): string | null {
   return null;
 }
 
-// The server sets this cookie once a device has had its free answer with pictures and web search.
-const usedFree = () => document.cookie.includes("sensei_free_search=used");
+const remaining = () => dailySearchQuota(document.cookie).remaining;
 const everyFewSeconds = (cb: () => void) => {
   const t = setInterval(cb, 2000);
   return () => clearInterval(t);
 };
 
-/** Whether this device has spent its free picture and web search. */
-export const useFreeSearchUsed = () =>
-  useSyncExternalStore(everyFewSeconds, usedFree, () => false);
+/** Refresh across tabs and at the UTC date change. */
+export const useSearchRemaining = () =>
+  useSyncExternalStore(everyFewSeconds, remaining, () => DAILY_SEARCH_LIMIT);
 
 /** Opens the Settings dialog from anywhere (the free-tier note's button). */
 export const openSettings = () =>

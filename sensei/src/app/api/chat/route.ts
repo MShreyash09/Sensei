@@ -20,7 +20,8 @@ import { storeTurn } from "@/lib/history";
 import { STARTER_ANSWERS } from "@/lib/starter-answers";
 import { resolveRequestedModel } from "@/lib/models";
 import { deviceUserId, ownsThread } from "@/lib/openui";
-import { appTools } from "@/lib/tools";
+import { dailySearchQuota } from "@/lib/search-quota";
+import { appTools, oncePerAnswer } from "@/lib/tools";
 
 // The generated spec carries the library and its prompt options; generateSystemPrompt takes them separately.
 const { promptOptions, ...library } = librarySpec;
@@ -30,9 +31,6 @@ export const runtime = "nodejs";
 const GATEWAY = "https://api.thesys.dev/v1";
 // Read when a request arrives, not when the module loads: `next build` loads this file without secrets.
 const gateway = () => createOpenAI({ baseURL: GATEWAY, apiKey: requiredEnv("THESYS_API_KEY") });
-
-/** Set once a device has had its free answer with image and web search. Readable by the page, for its note. */
-const FREE_SEARCH_COOKIE = "sensei_free_search";
 
 export async function POST(req: Request) {
   const {
@@ -90,22 +88,6 @@ export async function POST(req: Request) {
     );
   }
 
-  // Search is billed to a Gateway key. The app's free quota gives each device one answer with image and web
-  // search; a visitor's own Gateway key searches on their quota. Provider keys can't pay for search.
-  // ponytail: a cookie counts devices, so clearing cookies resets it; use a server-side store if it's abused.
-  const usedFree =
-    req.headers.get("cookie")?.includes(`${FREE_SEARCH_COOKIE}=used`) ?? false;
-  const ownSearch = own?.provider === "gateway";
-  const search = ownSearch || !usedFree;
-  const tools = !search
-    ? { get_weather: appTools.get_weather }
-    : ownSearch
-      ? {
-          get_weather: appTools.get_weather,
-          ...new OpenUIClient({ apiKey: own.key }).search.tools(),
-        }
-      : appTools;
-
   const modelMessages = await convertToModelMessages(messages);
   const question = modelMessages.at(-1);
   if (question?.role !== "user") {
@@ -118,8 +100,8 @@ export async function POST(req: Request) {
       ? messages[0].parts.find((p) => p.type === "text")?.text
       : undefined;
   const ready =
-    first && lang.name === "English" ? STARTER_ANSWERS[first] : undefined;
-  if (ready) {
+    first && Object.hasOwn(STARTER_ANSWERS, first) ? STARTER_ANSWERS[first] : undefined;
+  if (ready && lang.name === "English") {
     await storeTurn(threadId, [
       question,
       { role: "assistant", content: [{ type: "text", text: ready }] },
@@ -129,6 +111,18 @@ export async function POST(req: Request) {
     });
   }
 
+  const quota = dailySearchQuota(req.headers.get("cookie") ?? "");
+  const ownSearch = own?.provider === "gateway";
+  // Localized starters are generated, but never spend a search or a daily slot.
+  const search = !ready && (ownSearch || quota.remaining > 0);
+  const searchTools = search && (ownSearch ? new OpenUIClient({ apiKey: own.key }).search.tools() : appTools);
+  const tools = {
+    get_weather: appTools.get_weather,
+    ...(searchTools && {
+      image_search: oncePerAnswer(searchTools.image_search),
+      web_search: oncePerAnswer(searchTools.web_search),
+    }),
+  };
   const result = streamText({
     model: chatModel(model, own),
     system:
@@ -163,7 +157,7 @@ export async function POST(req: Request) {
     headers:
       search && !ownSearch
         ? {
-            "Set-Cookie": `${FREE_SEARCH_COOKIE}=used; Path=/; Max-Age=31536000; SameSite=Lax`,
+            "Set-Cookie": quota.nextCookie,
           }
         : undefined,
   });
@@ -236,7 +230,7 @@ function chatModel(gatewayId: string, own: OwnKey | null) {
 /** When the device's free search is spent and there's no Gateway key of its own. */
 const NO_SEARCH = `
 
-Image and web search are off for this answer (the free search on this device is used up). Do not call image_search or web_search, and leave image out of every MangaPage panel.`;
+Image and web search are off for this answer. Do not call image_search or web_search, and leave image out of every MangaPage panel.`;
 
 /** The chosen theme changes how answers look in the browser; this nudges the tone to match. */
 const THEME_RULES = {
