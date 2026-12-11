@@ -1,0 +1,11 @@
+/* The app's own styles (Tailwind, reset, theme variables) plus the OpenUI kit's, scoped to the shadow root. */
+@import "../../src/app/globals.css";
+@import "@openuidev/react-ui/styles/index.css";
+@source "../../src";
+@source "./";
+
+:host {
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}

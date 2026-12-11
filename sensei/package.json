@@ -11,7 +11,8 @@
     "start": "next start",
     "deploy": "openui deploy",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build:ext": "vite build -c extension/vite.config.mts --mode content && vite build -c extension/vite.config.mts --mode background"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.119",
@@ -35,13 +36,17 @@
   "devDependencies": {
     "@openuidev/cli": "0.6.4",
     "@tailwindcss/postcss": "^4.3.5",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/chrome": "^0.3.10",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6.3.1",
     "eslint": "^9",
     "eslint-config-next": "16.3.0",
     "tailwindcss": "^4.3.5",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vite": "^8.4.2"
   },
   "allowScripts": {
     "@openuidev/lang-core": true,

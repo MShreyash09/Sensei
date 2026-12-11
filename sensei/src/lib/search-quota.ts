@@ -1,4 +1,4 @@
-export const DAILY_SEARCH_LIMIT = 5;
+export const DAILY_SEARCH_LIMIT = 15;
 const COOKIE = "sensei_free_search";
 
 export function dailySearchQuota(cookies: string, now = new Date()) {

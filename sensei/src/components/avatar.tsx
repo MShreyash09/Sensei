@@ -155,7 +155,8 @@ export function Avatar({
 }
 
 type Lip = { word: number; wordMs: number };
-type Part = { look: Look; talk: boolean; lip: Lip; bg: string };
+/** `bare` drops the round portrait's backdrop, so the head and shoulders can sit on a full body. */
+export type Part = { look: Look; talk: boolean; lip: Lip; bg: string; bare?: boolean };
 
 const BODY = "M6 124 C8 102 26 93 45 90 L75 90 C94 93 112 102 114 124 Z";
 const NECK = "M51 68 L51 92 Q60 98 69 92 L69 68 Z";
@@ -264,18 +265,18 @@ function SoftEyes({ eyes }: { eyes: string }) {
 }
 
 /** Manga ink: thick outlines, big glossy eyes, spiky hair, a scholar's haori with gold trim and the red 師 headband. */
-function Anime({ look, lip, talk }: Part) {
+function Anime({ look, lip, talk, bare }: Part) {
   const ink = "#000";
   return (
     <g stroke={ink} strokeLinejoin="round">
-      <rect width="120" height="120" fill="#fff" stroke="none" />
+      {!bare && <rect width="120" height="120" fill="#fff" stroke="none" />}
       {/* speed-line backdrop */}
-      <path
+      {!bare && <path
         d="M60 60 L0 20 L0 30Z M60 60 L120 18 L120 28Z M60 60 L0 70 L0 78Z M60 60 L120 66 L120 74Z"
         fill="#000"
         opacity=".12"
         stroke="none"
-      />
+      />}
       {/* tied-back hair behind the head */}
       <path
         d="M78 26 C96 28 106 46 100 76 C96 62 90 50 82 42 Z"
@@ -405,19 +406,19 @@ function Anime({ look, lip, talk }: Part) {
 }
 
 /** Clean flat vector: tall swept wavy hair, thick round glasses, a navy wrap kimono over a cream collar, on a shoji backdrop. */
-function Professional({ look, lip, talk }: Part) {
+function Professional({ look, lip, talk, bare }: Part) {
   const skinShade = shade(look.skin, -0.2);
   const dark = shade(look.outfit, -0.3);
   return (
     <g>
       {/* slate-blue wall with a faint shoji grid */}
-      <rect width="120" height="120" fill="#dbe4ef" />
-      <path
+      {!bare && <rect width="120" height="120" fill="#dbe4ef" />}
+      {!bare && <path
         d="M20 0V120M40 0V120M80 0V120M100 0V120M0 28H120M0 62H120M0 96H120"
         stroke="#fff"
         strokeWidth="1.4"
         opacity=".75"
-      />
+      />}
       {/* hair mass behind the head */}
       <path
         d="M35 58 C28 42 30 22 42 12 C52 5 70 3 80 9 C92 15 95 28 91 42 C90 49 88 54 85 58 L82 48 L38 48 Z"
@@ -498,18 +499,18 @@ function Professional({ look, lip, talk }: Part) {
 }
 
 /** Relaxed and friendly, as in the reference: side-swept messy fringe, freckles, an orange hoodie, under the scene's sky. */
-function Creative({ look, lip, talk, bg }: Part) {
+function Creative({ look, lip, talk, bg, bare }: Part) {
   const skinShade = shade(look.skin, -0.2);
   const rim = shade(look.outfit, 0.22);
   return (
     <g>
-      <rect width="120" height="120" fill={bg} />
+      {!bare && <rect width="120" height="120" fill={bg} />}
       {/* rooftops on the horizon */}
-      <path
+      {!bare && <path
         d="M0 96 V80 L9 73 L18 80 V75 H24 V68 L32 61 L40 68 V96 Z M80 96 V71 L89 64 L98 71 V77 H104 V73 L112 66 L120 72 V96 Z"
         style={{ fill: "var(--roof, #6d6a72)" }}
         opacity=".6"
-      />
+      />}
       {/* hair behind the head */}
       <path
         d="M33 60 C27 40 34 18 56 14 C76 10 92 22 90 44 C90 52 88 58 86 62 L80 46 L40 46 Z"
@@ -597,3 +598,6 @@ function Creative({ look, lip, talk, bg }: Part) {
     </g>
   );
 }
+
+/** Each style's head and shoulders, for drawing Sensei at other sizes (the extension's full-body buddy). */
+export const AVATAR_PARTS = { anime: Anime, professional: Professional, creative: Creative };

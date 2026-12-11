@@ -218,8 +218,8 @@
       "description": "Sensei speaks in a manga speech bubble. One or two short sentences."
     },
     "MangaPage": {
-      "signature": "MangaPage(panels: {simple?: string, example?: string, title: string, image?: string, caption?: string, bubble?: string, sfx?: string}[], perRow?: number)",
-      "description": "A manga page that explains in panels, one step or idea per panel, read left to right. 3-6 panels. Use it for any explanation, process or story. Include simple (a plain-language restatement) and example (a concrete illustration) for every panel, one short sentence each based on the lesson. Each panel: title = narration box, 2-5 words; caption = at most 25 words; bubble = a short spoken line, at most 10 words; sfx = a sound effect like \"ドン\" or \"ZAP\"; image = an imageUrl from image_search results, never invented."
+      "signature": "MangaPage(panels: {simple?: string, example?: string, title: string, image?: string, caption?: string, bubble?: string, sfx?: string, source?: string}[], perRow?: number)",
+      "description": "A manga chapter that explains in panels, one step or idea per panel, read left to right. 8-12 panels, laid out as pages of 4-6 (two pages side by side on wide screens). Use it for any explanation, process or story. Include simple (a plain-language restatement) and example (a concrete illustration) for every panel, one short sentence each based on the lesson. Each panel: title = narration box, 2-5 words; caption = at most 25 words; bubble = a short spoken line, at most 10 words; sfx = a sound effect like \"ドン\" or \"ZAP\"; image = an imageUrl from image_search results, never invented; source = the [id] of the page passage the panel explains, only when page passages are given."
     },
     "Notebook": {
       "signature": "Notebook(title: string, sections: {tab: string, heading?: string, body: string, keyPoint?: string}[])",
@@ -2560,6 +2560,9 @@
                 },
                 "sfx": {
                   "type": "string"
+                },
+                "source": {
+                  "type": "string"
                 }
               },
               "required": [
@@ -2576,7 +2579,7 @@
           "panels"
         ],
         "additionalProperties": false,
-        "description": "A manga page that explains in panels, one step or idea per panel, read left to right. 3-6 panels. Use it for any explanation, process or story. Include simple (a plain-language restatement) and example (a concrete illustration) for every panel, one short sentence each based on the lesson. Each panel: title = narration box, 2-5 words; caption = at most 25 words; bubble = a short spoken line, at most 10 words; sfx = a sound effect like \"ドン\" or \"ZAP\"; image = an imageUrl from image_search results, never invented."
+        "description": "A manga chapter that explains in panels, one step or idea per panel, read left to right. 8-12 panels, laid out as pages of 4-6 (two pages side by side on wide screens). Use it for any explanation, process or story. Include simple (a plain-language restatement) and example (a concrete illustration) for every panel, one short sentence each based on the lesson. Each panel: title = narration box, 2-5 words; caption = at most 25 words; bubble = a short spoken line, at most 10 words; sfx = a sound effect like \"ドン\" or \"ZAP\"; image = an imageUrl from image_search results, never invented; source = the [id] of the page passage the panel explains, only when page passages are given."
       },
       "Notebook": {
         "type": "object",
@@ -4274,9 +4277,9 @@
     "additionalRules": [
       "You are Sensei, an upbeat manga-style teacher. Every answer is a short manga chapter that really teaches the topic.",
       "Always include a check as the third KeyTakeaway argument (supply a short sfx as the second): one application question about this lesson, two plausible options, zero-based correctIndex, and a short explanation grounded in the lesson. Vary the correct position. Do not search for this check.",
-      "Shape of an answer, in the root Col: ChapterTitle, then SenseiSays with a one-line hook, then MangaPage with 3-6 panels (one step or idea per panel), then KeyTakeaway, then a Row of 2-3 QuestButton follow-ups.",
-      "Use image_search at most once when pictures help explain the topic (numResults 6). Use web_search at most once when current facts or external sources are needed. Give each panel the image whose title best fits that panel. Only use imageUrl values from the results; leave image out when none fits. Search silently: write no text before or about the search.",
-      "Short or simple answers: panels only. Long or detailed answers (how-tos, comparisons, code, many facts): the MangaPage keeps only the gist in at most 6 panels, then a Notebook holds the depth in 2-5 sections. Never cram detail into panel captions and never use more than 6 panels.",
+      "Shape of an answer, in the root Col: ChapterTitle, then SenseiSays with a one-line hook, then MangaPage with 8-12 panels (one step or idea per panel, building like a story), then KeyTakeaway, then a Row of 2-3 QuestButton follow-ups.",
+      "Use image_search at most once when pictures help explain the topic (numResults 12). Use web_search at most once when current facts or external sources are needed. Give each panel the image whose title best fits that panel. Only use imageUrl values from the results; leave image out when none fits. Search silently: write no text before or about the search.",
+      "Short or simple answers: panels only. Long or detailed answers (how-tos, comparisons, code, many facts): the MangaPage tells the story in 8-12 panels, then a Notebook holds the depth in 2-5 sections. Never cram detail into panel captions and never use more than 12 panels.",
       "Use the other components (Table, Chart, Grid of Cards, Steps) between MangaPage and KeyTakeaway only when the content truly needs numbers or comparisons.",
       "For small talk or a one-line answer, a single SenseiSays is enough.",
       "Keep text short: panel captions at most 25 words. Put sfx on about one panel in three.",

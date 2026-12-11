@@ -189,3 +189,9 @@ strong {
   text-align: center;
   opacity: 0.6;
 }
+
+/* The manga book breaks out of the 728px reading column up to the thread's width (100cqw), for two-page spreads. */
+.openui-agent-thread-container { container-type: inline-size; }
+/* react-ui clips assistant messages (overflow: hidden), which would cut a two-page spread in half. */
+.openui-shell-thread-message-assistant:has(.manga-book),
+.openui-shell-thread-message-assistant__content:has(.manga-book) { overflow: visible; }

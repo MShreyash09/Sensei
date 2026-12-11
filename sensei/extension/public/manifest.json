@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Sensei on the web",
+  "version": "0.1.0",
+  "description": "A small sensei who lives in your browser: ask about any page, or turn it into a manga chapter or an old journal.",
+  "action": { "default_title": "Show or hide Sensei" },
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [{ "matches": ["http://*/*", "https://*/*"], "js": ["content.js"], "run_at": "document_idle" }],
+  "permissions": ["storage", "contextMenus"],
+  "host_permissions": ["http://localhost:3000/*"],
+  "commands": {
+    "toggle-sensei": { "suggested_key": { "default": "Alt+Shift+S" }, "description": "Show or hide Sensei" },
+    "manga-page": { "suggested_key": { "default": "Alt+Shift+M" }, "description": "Turn this page into manga" }
+  }
+}

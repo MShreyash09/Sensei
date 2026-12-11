@@ -12,6 +12,7 @@ import {
 import { VoiceControls, useVoice } from "@/components/voice";
 import { MODEL_OPTIONS } from "@/lib/models";
 import { keyProvider, setUserKey, useUserKey } from "@/lib/user-key";
+import { DAILY_SEARCH_LIMIT } from "@/lib/search-quota";
 
 /** Each theme restyles Sensei and every answer, not just the avatar. */
 const STYLES: { id: AvatarStyle; name: string; about: string }[] = [
@@ -264,7 +265,7 @@ function ApiKeySection() {
     <section className={section}>
       <h3 className={heading}>Your API key</h3>
       <p className="text-xs leading-relaxed text-neutral-700">
-        Free demo: each browser gets five search-enabled answers per day. Starter lessons are free. Add your own key to keep going. An <b>OpenUI Gateway</b> key
+        Free demo: each browser gets {DAILY_SEARCH_LIMIT} search-enabled answers per day. Starter lessons are free. Add your own key to keep going. An <b>OpenUI Gateway</b> key
         (free at{" "}
         <a
           className="underline"

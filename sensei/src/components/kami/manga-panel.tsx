@@ -24,7 +24,12 @@ export interface MangaPanel {
   href?: string;
   /** Width relative to the other panels in its row. Default 1. */
   grow?: number;
+  /** Id of the page passage this panel came from (extension only): a button asks the page to show it. */
+  source?: string;
 }
+
+/** Fired on window when a panel's source button is pressed; the extension scrolls the page to it. */
+export const SOURCE_EVENT = "sensei-source";
 
 export interface MangaPanelsProps {
   /** One array per row, read left to right, top to bottom. */
@@ -202,10 +207,19 @@ function Panel({
             </p>
           )}
 
-          {(p.caption || p.simple || p.tags?.length) && (
+          {(p.caption || p.simple || p.source || p.tags?.length) && (
             <div className="flex flex-col items-start gap-2">
               {p.caption && <p className="max-w-md bg-black px-3 py-2 text-sm leading-snug text-white">{p.caption}</p>}
               <PanelHelp {...p} />
+              {p.source && (
+                <button
+                  type="button"
+                  onClick={() => window.dispatchEvent(new CustomEvent(SOURCE_EVENT, { detail: p.source }))}
+                  className="relative z-20 border-2 border-black bg-[#ffe14d] px-2 py-0.5 text-[11px] font-black uppercase shadow-[2px_2px_0_#000] hover:bg-white"
+                >
+                  ↗ Show on page
+                </button>
+              )}
               {!!p.tags?.length && (
                 <ul className="flex flex-wrap gap-1.5">
                   {p.tags.map((t) => (

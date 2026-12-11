@@ -25,7 +25,8 @@ import { speak, stopSpeaking, useVoice } from "@/components/voice";
 import { AuraButton } from "@/components/kami/aura-button";
 import { ImpactFrame } from "@/components/kami/impact-frame";
 import { KanjiStamp } from "@/components/kami/kanji-stamp";
-import { MangaPanels, type MangaPanel } from "@/components/kami/manga-panel";
+import { MangaBook } from "@/components/kami/manga-book";
+import type { MangaPanel } from "@/components/kami/manga-panel";
 import { SpeechBubble } from "@/components/kami/speech-bubble";
 import { SpeedLines } from "@/components/kami/speed-lines";
 import {
@@ -153,9 +154,9 @@ const SenseiSays = defineComponent({
 const MangaPage = defineComponent({
   name: "MangaPage",
   description:
-    "A manga page that explains in panels, one step or idea per panel, read left to right. 3-6 panels. Use it for any explanation, process or story. " +
+    "A manga chapter that explains in panels, one step or idea per panel, read left to right. 8-12 panels, laid out as pages of 4-6 (two pages side by side on wide screens). Use it for any explanation, process or story. " +
     // Descriptions on fields inside the panels array don't reach the prompt, so the field guide lives here.
-    'Include simple (a plain-language restatement) and example (a concrete illustration) for every panel, one short sentence each based on the lesson. Each panel: title = narration box, 2-5 words; caption = at most 25 words; bubble = a short spoken line, at most 10 words; sfx = a sound effect like "ドン" or "ZAP"; image = an imageUrl from image_search results, never invented.',
+    'Include simple (a plain-language restatement) and example (a concrete illustration) for every panel, one short sentence each based on the lesson. Each panel: title = narration box, 2-5 words; caption = at most 25 words; bubble = a short spoken line, at most 10 words; sfx = a sound effect like "ドン" or "ZAP"; image = an imageUrl from image_search results, never invented; source = the [id] of the page passage the panel explains, only when page passages are given.',
   props: z.object({
     panels: z.array(
       z.object({
@@ -180,11 +181,13 @@ const MangaPage = defineComponent({
           .string()
           .optional()
           .describe('Sound effect, e.g. "ドン", "ゴゴゴ", "ZAP"'),
+        source: z.string().optional(),
       }),
     ),
     perRow: z.number().optional().describe("Panels per row, 1-3. Default 2"),
   }),
   component: function MangaPageView({ props }) {
+    const streaming = useIsStreaming();
     const theme = useVoice((s) => s.avatar);
     const panels = (props.panels ?? []).filter((p) => p?.title) as MangaPanel[];
     const n = Math.min(Math.max(props.perRow ?? 2, 1), 3);
@@ -192,18 +195,7 @@ const MangaPage = defineComponent({
       return <ProSteps panels={panels} perRow={n} />;
     if (theme === "creative")
       return <CrePostcards panels={panels} perRow={n} />;
-    const rows: MangaPanel[][] = [];
-    for (let i = 0; i < panels.length; i += n)
-      rows.push(panels.slice(i, i + n));
-    // Taller rows when panels carry pictures, so picture + caption both fit.
-    const tall = panels.some((p) => p.image);
-    return (
-      <MangaPanels
-        rows={rows}
-        rowHeight={tall ? 420 : 280}
-        className="rounded-sm"
-      />
-    );
+    return <MangaBook panels={panels} streaming={streaming} />;
   },
 });
 
@@ -397,9 +389,9 @@ export const library = base.extend!({
 const senseiRules = [
   "You are Sensei, an upbeat manga-style teacher. Every answer is a short manga chapter that really teaches the topic.",
   "Always include a check as the third KeyTakeaway argument (supply a short sfx as the second): one application question about this lesson, two plausible options, zero-based correctIndex, and a short explanation grounded in the lesson. Vary the correct position. Do not search for this check.",
-  "Shape of an answer, in the root Col: ChapterTitle, then SenseiSays with a one-line hook, then MangaPage with 3-6 panels (one step or idea per panel), then KeyTakeaway, then a Row of 2-3 QuestButton follow-ups.",
-  "Use image_search at most once when pictures help explain the topic (numResults 6). Use web_search at most once when current facts or external sources are needed. Give each panel the image whose title best fits that panel. Only use imageUrl values from the results; leave image out when none fits. Search silently: write no text before or about the search.",
-  "Short or simple answers: panels only. Long or detailed answers (how-tos, comparisons, code, many facts): the MangaPage keeps only the gist in at most 6 panels, then a Notebook holds the depth in 2-5 sections. Never cram detail into panel captions and never use more than 6 panels.",
+  "Shape of an answer, in the root Col: ChapterTitle, then SenseiSays with a one-line hook, then MangaPage with 8-12 panels (one step or idea per panel, building like a story), then KeyTakeaway, then a Row of 2-3 QuestButton follow-ups.",
+  "Use image_search at most once when pictures help explain the topic (numResults 12). Use web_search at most once when current facts or external sources are needed. Give each panel the image whose title best fits that panel. Only use imageUrl values from the results; leave image out when none fits. Search silently: write no text before or about the search.",
+  "Short or simple answers: panels only. Long or detailed answers (how-tos, comparisons, code, many facts): the MangaPage tells the story in 8-12 panels, then a Notebook holds the depth in 2-5 sections. Never cram detail into panel captions and never use more than 12 panels.",
   "Use the other components (Table, Chart, Grid of Cards, Steps) between MangaPage and KeyTakeaway only when the content truly needs numbers or comparisons.",
   "For small talk or a one-line answer, a single SenseiSays is enough.",
   "Keep text short: panel captions at most 25 words. Put sfx on about one panel in three.",
