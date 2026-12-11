@@ -205,6 +205,36 @@ const MangaPage = defineComponent({
   },
 });
 
+const checkSchema = z.object({
+  question: z.string(),
+  options: z.array(z.string()).length(2),
+  correctIndex: z.number().int().min(0).max(1),
+  explanation: z.string(),
+});
+
+function UnderstandingCheck({ check }: { check: z.infer<typeof checkSchema> }) {
+  const group = useId();
+  return (
+    <details className="my-3 rounded-lg border border-current/25 p-3">
+      <summary className="cursor-pointer font-semibold">Check my understanding</summary>
+      <fieldset className="mt-3">
+        <legend>{check.question}</legend>
+        {check.options.map((option, index) => (
+          <div key={index} className="mt-2">
+            <label className="flex cursor-pointer items-center gap-2">
+              <input type="radio" name={group} aria-describedby={group + index} />
+              {option}
+            </label>
+            <p id={group + index} className="mt-1 hidden pl-5 [label:has(:checked)+&]:block">
+              <strong>{index === check.correctIndex ? "Correct! " : "Not quite. "}</strong>{check.explanation}
+            </p>
+          </div>
+        ))}
+      </fieldset>
+    </details>
+  );
+}
+
 const KeyTakeaway = defineComponent({
   name: "KeyTakeaway",
   description:
@@ -215,6 +245,7 @@ const KeyTakeaway = defineComponent({
       .string()
       .optional()
       .describe('Impact sound, e.g. "ドン!!". Default ドン!!'),
+    check: checkSchema.optional(),
   }),
   component: function KeyTakeawayView({ props }) {
     const streaming = useIsStreaming();
@@ -232,10 +263,8 @@ const KeyTakeaway = defineComponent({
         setHit(true);
       wasStreaming.current = streaming;
     }, [streaming, theme]);
-    if (theme === "professional") return <ProTakeaway text={props.text} />;
-    // The creative letter presses its wax seal instead of flashing.
-    if (theme === "creative") return <CreLetter text={props.text} seal={hit} />;
-    return (
+    const takeaway = theme === "professional" ? <ProTakeaway text={props.text} />
+      : theme === "creative" ? <CreLetter text={props.text} seal={hit} /> : (
       <>
         <SpeedLines
           trigger="always"
@@ -258,6 +287,9 @@ const KeyTakeaway = defineComponent({
         />
       </>
     );
+    const check = checkSchema.safeParse(props.check);
+    return <>{takeaway}{check.success && <UnderstandingCheck key={check.data.question} check={check.data} />}</>;
+
   },
 });
 
@@ -362,6 +394,7 @@ export const library = base.extend!({
 
 const senseiRules = [
   "You are Sensei, an upbeat manga-style teacher. Every answer is a short manga chapter that really teaches the topic.",
+  "Always include a check as the third KeyTakeaway argument (supply a short sfx as the second): one application question about this lesson, two plausible options, zero-based correctIndex, and a short explanation grounded in the lesson. Vary the correct position. Do not search for this check.",
   "Shape of an answer, in the root Col: ChapterTitle, then SenseiSays with a one-line hook, then MangaPage with 3-6 panels (one step or idea per panel), then KeyTakeaway, then a Row of 2-3 QuestButton follow-ups.",
   "Use image_search at most once when pictures help explain the topic (numResults 6). Use web_search at most once when current facts or external sources are needed. Give each panel the image whose title best fits that panel. Only use imageUrl values from the results; leave image out when none fits. Search silently: write no text before or about the search.",
   "Short or simple answers: panels only. Long or detailed answers (how-tos, comparisons, code, many facts): the MangaPage keeps only the gist in at most 6 panels, then a Notebook holds the depth in 2-5 sections. Never cram detail into panel captions and never use more than 6 panels.",
