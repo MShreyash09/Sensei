@@ -74,7 +74,7 @@ export function App({ onCommand }: { onCommand: (cb: (c: Command) => void) => vo
     setMood("thinking");
     if (canvas) {
       ink(mode === "manga");
-      setFlash(mode === "manga" ? "ドン!!" : "✒");
+      setFlash(mode === "manga" ? "BOOM!" : "✒");
     }
     setView({ mode, canvas, question: q, text: "", streaming: true, error: "" });
     const p = chrome.runtime.connect({ name: "sensei" });

@@ -17,12 +17,12 @@ import {
 import { z } from "zod/v4";
 
 import { Avatar } from "@/components/avatar";
+import { InkButton } from "@/components/ink-button";
 import {
   Notebook as NotebookView,
   type NotebookSection,
 } from "@/components/notebook";
 import { speak, stopSpeaking, useVoice } from "@/components/voice";
-import { AuraButton } from "@/components/kami/aura-button";
 import { ImpactFrame } from "@/components/kami/impact-frame";
 import { KanjiStamp } from "@/components/kami/kanji-stamp";
 import { MangaBook } from "@/components/kami/manga-book";
@@ -47,6 +47,9 @@ import {
 } from "@/components/themes/creative";
 
 const MINCHO = "'Shippori Mincho', 'Noto Serif JP', serif";
+
+/** A sound effect without hiragana or katakana, or undefined: kana sound effects clutter the panels. */
+const noKana = (sfx?: string) => (sfx && !/[\u3040-\u30ff]/.test(sfx) ? sfx : undefined);
 
 const ChapterTitle = defineComponent({
   name: "ChapterTitle",
@@ -156,7 +159,7 @@ const MangaPage = defineComponent({
   description:
     "A manga chapter that explains in panels, one step or idea per panel, read left to right. 8-12 panels, laid out as pages of 4-6 (two pages side by side on wide screens). Use it for any explanation, process or story. " +
     // Descriptions on fields inside the panels array don't reach the prompt, so the field guide lives here.
-    'Include simple (a plain-language restatement) and example (a concrete illustration) for every panel, one short sentence each based on the lesson. Each panel: title = narration box, 2-5 words; caption = at most 25 words; bubble = a short spoken line, at most 10 words; sfx = a sound effect like "ドン" or "ZAP"; image = an imageUrl from image_search results, never invented; source = the [id] of the page passage the panel explains, only when page passages are given.',
+    'Include simple (a plain-language restatement) and example (a concrete illustration) for every panel, one short sentence each based on the lesson. Each panel: title = narration box, 2-5 words; caption = at most 25 words; bubble = a short spoken line, at most 10 words; sfx = an English comic sound effect in capitals like "BAM", "ZAP" or "WHOOSH", never Japanese; image = an imageUrl from image_search results, never invented; source = the [id] of the page passage the panel explains, only when page passages are given.',
   props: z.object({
     panels: z.array(
       z.object({
@@ -180,7 +183,7 @@ const MangaPage = defineComponent({
         sfx: z
           .string()
           .optional()
-          .describe('Sound effect, e.g. "ドン", "ゴゴゴ", "ZAP"'),
+          .describe('English comic sound effect, e.g. "BAM", "ZAP", "WHOOSH"'),
         source: z.string().optional(),
       }),
     ),
@@ -189,7 +192,10 @@ const MangaPage = defineComponent({
   component: function MangaPageView({ props }) {
     const streaming = useIsStreaming();
     const theme = useVoice((s) => s.avatar);
-    const panels = (props.panels ?? []).filter((p) => p?.title) as MangaPanel[];
+    // Answers saved before sound effects went English may still carry kana: drop those.
+    const panels = (props.panels ?? [])
+      .filter((p) => p?.title)
+      .map((p) => ({ ...p, sfx: noKana(p.sfx) })) as MangaPanel[];
     const n = Math.min(Math.max(props.perRow ?? 2, 1), 3);
     if (theme === "professional")
       return <ProSteps panels={panels} perRow={n} />;
@@ -238,7 +244,7 @@ const KeyTakeaway = defineComponent({
     sfx: z
       .string()
       .optional()
-      .describe('Impact sound, e.g. "ドン!!". Default ドン!!'),
+      .describe('English impact sound, e.g. "BOOM!". Default BOOM!'),
     check: checkSchema.optional(),
   }),
   component: function KeyTakeawayView({ props }) {
@@ -276,7 +282,7 @@ const KeyTakeaway = defineComponent({
         <ImpactFrame
           open={hit}
           onComplete={() => setHit(false)}
-          text={props.sfx ?? "ドン!!"}
+          text={noKana(props.sfx) ?? "BOOM!"}
           shake={8}
         />
       </>
@@ -313,14 +319,7 @@ const QuestButton = defineComponent({
         />
       );
     return (
-      <AuraButton
-        cry="行くぞ"
-        holdMs={700}
-        onCharge={() => triggerAction(props.question)}
-        title="Hold to ask"
-      >
-        {props.label}
-      </AuraButton>
+      <InkButton onCharge={() => triggerAction(props.question)}>{props.label}</InkButton>
     );
   },
 });

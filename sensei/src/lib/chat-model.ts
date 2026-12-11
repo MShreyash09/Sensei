@@ -79,5 +79,5 @@ export function languageRule(name: string): string {
   if (name === "English") return "";
   return `
 
-Write every text value the user sees (titles, bubbles, captions, takeaways, button labels, questions) in ${name}, in its native script. Component names and prop names stay in English. ChapterTitle kanji and sfx stay Japanese.`;
+Write every text value the user sees (titles, bubbles, captions, takeaways, button labels, questions) in ${name}, in its native script. Component names and prop names stay in English. ChapterTitle kanji stays Japanese; sfx stay English comic sound effects.`;
 }

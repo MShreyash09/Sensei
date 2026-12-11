@@ -219,7 +219,7 @@
     },
     "MangaPage": {
       "signature": "MangaPage(panels: {simple?: string, example?: string, title: string, image?: string, caption?: string, bubble?: string, sfx?: string, source?: string}[], perRow?: number)",
-      "description": "A manga chapter that explains in panels, one step or idea per panel, read left to right. 8-12 panels, laid out as pages of 4-6 (two pages side by side on wide screens). Use it for any explanation, process or story. Include simple (a plain-language restatement) and example (a concrete illustration) for every panel, one short sentence each based on the lesson. Each panel: title = narration box, 2-5 words; caption = at most 25 words; bubble = a short spoken line, at most 10 words; sfx = a sound effect like \"ドン\" or \"ZAP\"; image = an imageUrl from image_search results, never invented; source = the [id] of the page passage the panel explains, only when page passages are given."
+      "description": "A manga chapter that explains in panels, one step or idea per panel, read left to right. 8-12 panels, laid out as pages of 4-6 (two pages side by side on wide screens). Use it for any explanation, process or story. Include simple (a plain-language restatement) and example (a concrete illustration) for every panel, one short sentence each based on the lesson. Each panel: title = narration box, 2-5 words; caption = at most 25 words; bubble = a short spoken line, at most 10 words; sfx = an English comic sound effect in capitals like \"BAM\", \"ZAP\" or \"WHOOSH\", never Japanese; image = an imageUrl from image_search results, never invented; source = the [id] of the page passage the panel explains, only when page passages are given."
     },
     "Notebook": {
       "signature": "Notebook(title: string, sections: {tab: string, heading?: string, body: string, keyPoint?: string}[])",
@@ -2579,7 +2579,7 @@
           "panels"
         ],
         "additionalProperties": false,
-        "description": "A manga chapter that explains in panels, one step or idea per panel, read left to right. 8-12 panels, laid out as pages of 4-6 (two pages side by side on wide screens). Use it for any explanation, process or story. Include simple (a plain-language restatement) and example (a concrete illustration) for every panel, one short sentence each based on the lesson. Each panel: title = narration box, 2-5 words; caption = at most 25 words; bubble = a short spoken line, at most 10 words; sfx = a sound effect like \"ドン\" or \"ZAP\"; image = an imageUrl from image_search results, never invented; source = the [id] of the page passage the panel explains, only when page passages are given."
+        "description": "A manga chapter that explains in panels, one step or idea per panel, read left to right. 8-12 panels, laid out as pages of 4-6 (two pages side by side on wide screens). Use it for any explanation, process or story. Include simple (a plain-language restatement) and example (a concrete illustration) for every panel, one short sentence each based on the lesson. Each panel: title = narration box, 2-5 words; caption = at most 25 words; bubble = a short spoken line, at most 10 words; sfx = an English comic sound effect in capitals like \"BAM\", \"ZAP\" or \"WHOOSH\", never Japanese; image = an imageUrl from image_search results, never invented; source = the [id] of the page passage the panel explains, only when page passages are given."
       },
       "Notebook": {
         "type": "object",
