@@ -218,8 +218,8 @@
       "description": "Sensei speaks in a manga speech bubble. One or two short sentences."
     },
     "MangaPage": {
-      "signature": "MangaPage(panels: {title: string, image?: string, caption?: string, bubble?: string, sfx?: string}[], perRow?: number)",
-      "description": "A manga page that explains in panels, one step or idea per panel, read left to right. 3-6 panels. Use it for any explanation, process or story. Each panel: title = narration box, 2-5 words; caption = at most 25 words; bubble = a short spoken line, at most 10 words; sfx = a sound effect like \"ドン\" or \"ZAP\"; image = an imageUrl from image_search results, never invented."
+      "signature": "MangaPage(panels: {simple?: string, example?: string, title: string, image?: string, caption?: string, bubble?: string, sfx?: string}[], perRow?: number)",
+      "description": "A manga page that explains in panels, one step or idea per panel, read left to right. 3-6 panels. Use it for any explanation, process or story. Include simple (a plain-language restatement) and example (a concrete illustration) for every panel, one short sentence each based on the lesson. Each panel: title = narration box, 2-5 words; caption = at most 25 words; bubble = a short spoken line, at most 10 words; sfx = a sound effect like \"ドン\" or \"ZAP\"; image = an imageUrl from image_search results, never invented."
     },
     "Notebook": {
       "signature": "Notebook(title: string, sections: {tab: string, heading?: string, body: string, keyPoint?: string}[])",
@@ -2540,6 +2540,12 @@
             "items": {
               "type": "object",
               "properties": {
+                "simple": {
+                  "type": "string"
+                },
+                "example": {
+                  "type": "string"
+                },
                 "title": {
                   "type": "string"
                 },
@@ -2570,7 +2576,7 @@
           "panels"
         ],
         "additionalProperties": false,
-        "description": "A manga page that explains in panels, one step or idea per panel, read left to right. 3-6 panels. Use it for any explanation, process or story. Each panel: title = narration box, 2-5 words; caption = at most 25 words; bubble = a short spoken line, at most 10 words; sfx = a sound effect like \"ドン\" or \"ZAP\"; image = an imageUrl from image_search results, never invented."
+        "description": "A manga page that explains in panels, one step or idea per panel, read left to right. 3-6 panels. Use it for any explanation, process or story. Include simple (a plain-language restatement) and example (a concrete illustration) for every panel, one short sentence each based on the lesson. Each panel: title = narration box, 2-5 words; caption = at most 25 words; bubble = a short spoken line, at most 10 words; sfx = a sound effect like \"ドン\" or \"ZAP\"; image = an imageUrl from image_search results, never invented."
       },
       "Notebook": {
         "type": "object",

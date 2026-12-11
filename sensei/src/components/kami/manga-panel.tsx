@@ -1,9 +1,12 @@
 "use client";
 
+import { PanelHelp } from "@/components/panel-help";
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
 
 export interface MangaPanel {
+  simple?: string;
+  example?: string;
   /** Shown in the narration box at the top. */
   title: string;
   /** Panel artwork, such as a project screenshot. Shown in full colour (touch screens have no hover to reveal it). */
@@ -157,7 +160,7 @@ function Panel({
           </span>
         )}
 
-        <div className="relative flex h-full flex-col justify-between gap-2 py-3" style={{ paddingInline: "calc(var(--s) + 12px)" }}>
+        <div className="relative flex h-full flex-col overflow-y-auto justify-between gap-2 py-3" style={{ paddingInline: "calc(var(--s) + 12px)" }}>
           <h3 className="relative z-20 self-start border-2 border-black bg-white px-2 py-1 text-sm font-black uppercase tracking-wide shadow-[3px_3px_0_#000]">
             {p.title}
           </h3>
@@ -199,9 +202,10 @@ function Panel({
             </p>
           )}
 
-          {(p.caption || p.tags?.length) && (
+          {(p.caption || p.simple || p.tags?.length) && (
             <div className="flex flex-col items-start gap-2">
               {p.caption && <p className="max-w-md bg-black px-3 py-2 text-sm leading-snug text-white">{p.caption}</p>}
+              <PanelHelp {...p} />
               {!!p.tags?.length && (
                 <ul className="flex flex-wrap gap-1.5">
                   {p.tags.map((t) => (

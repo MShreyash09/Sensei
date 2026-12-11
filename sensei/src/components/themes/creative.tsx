@@ -1,5 +1,6 @@
 "use client";
 
+import { PanelHelp } from "@/components/panel-help";
 import {
   useId,
   useState,
@@ -394,6 +395,7 @@ export function CrePostcards({
             className="transition-[rotate,translate] duration-300 hover:-translate-y-1 hover:!rotate-0"
           >
             <Postcard p={p} n={i + 1} />
+            <PanelHelp {...p} />
           </li>
         ))}
       </ol>

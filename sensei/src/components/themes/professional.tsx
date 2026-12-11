@@ -1,5 +1,6 @@
 "use client";
 
+import { PanelHelp } from "@/components/panel-help";
 import { useId, useState, type CSSProperties, type ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
 
@@ -113,6 +114,7 @@ export function ProSteps({
                 {p.caption}
               </p>
             )}
+            <PanelHelp {...p} />
             {p.bubble && (
               <p className="mt-1 border-l-2 border-(--p-accent) pl-3 text-sm italic">
                 “{p.bubble}”

@@ -155,10 +155,12 @@ const MangaPage = defineComponent({
   description:
     "A manga page that explains in panels, one step or idea per panel, read left to right. 3-6 panels. Use it for any explanation, process or story. " +
     // Descriptions on fields inside the panels array don't reach the prompt, so the field guide lives here.
-    'Each panel: title = narration box, 2-5 words; caption = at most 25 words; bubble = a short spoken line, at most 10 words; sfx = a sound effect like "ドン" or "ZAP"; image = an imageUrl from image_search results, never invented.',
+    'Include simple (a plain-language restatement) and example (a concrete illustration) for every panel, one short sentence each based on the lesson. Each panel: title = narration box, 2-5 words; caption = at most 25 words; bubble = a short spoken line, at most 10 words; sfx = a sound effect like "ドン" or "ZAP"; image = an imageUrl from image_search results, never invented.',
   props: z.object({
     panels: z.array(
       z.object({
+        simple: z.string().optional(),
+        example: z.string().optional(),
         title: z.string().describe("Narration box, 2-5 words"),
         image: z
           .string()
