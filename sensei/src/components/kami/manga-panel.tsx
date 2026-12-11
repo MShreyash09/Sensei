@@ -26,6 +26,8 @@ export interface MangaPanel {
   grow?: number;
   /** Id of the page passage this panel came from (extension only): a button asks the page to show it. */
   source?: string;
+  /** A slot for a panel that hasn't streamed in yet: drawn as an empty, inking panel. */
+  pending?: boolean;
 }
 
 /** Fired on window when a panel's source button is pressed; the extension scrolls the page to it. */
@@ -165,6 +167,23 @@ function Panel({
           </span>
         )}
 
+        {p.pending ? (
+          // Still being drawn: a blank title box and a thought bubble of dots, over the screentone and speed lines.
+          <div aria-hidden data-pending className="relative flex h-full flex-col justify-between py-3" style={{ paddingInline: "calc(var(--s) + 12px)" }}>
+            <span className="h-7 w-2/5 border-2 border-black bg-white shadow-[3px_3px_0_#000]" />
+            <span className="flex gap-2 self-center rounded-[50%] border-2 border-black bg-white px-6 py-4">
+              {[0, 1, 2].map((d) => (
+                <motion.span
+                  key={d}
+                  className="size-2.5 rounded-full bg-black"
+                  animate={reduce ? undefined : { opacity: [0.15, 1, 0.15], y: [0, -3, 0] }}
+                  transition={{ duration: 0.9, repeat: Infinity, delay: d * 0.18 }}
+                />
+              ))}
+            </span>
+            <span className="h-12 w-4/5 bg-black/80" />
+          </div>
+        ) : (
         <div className="relative flex h-full flex-col overflow-y-auto justify-between gap-2 py-3" style={{ paddingInline: "calc(var(--s) + 12px)" }}>
           <h3 className="relative z-20 self-start border-2 border-black bg-white px-2 py-1 text-sm font-black uppercase tracking-wide shadow-[3px_3px_0_#000]">
             {p.title}
@@ -232,6 +251,7 @@ function Panel({
             </div>
           )}
         </div>
+        )}
       </div>
     </Tag>
   );

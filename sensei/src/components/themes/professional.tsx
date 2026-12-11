@@ -84,9 +84,12 @@ export function ProSays({
 export function ProSteps({
   panels,
   perRow,
+  pending = 0,
 }: {
   panels: MangaPanel[];
   perRow: number;
+  /** Skeleton cards for steps still streaming in. */
+  pending?: number;
 }) {
   const cols =
     perRow === 1
@@ -97,7 +100,7 @@ export function ProSteps({
   // With any picture on the page, every card gets a picture slot so the rows line up.
   const pictures = panels.some((p) => p.image);
   return (
-    <ol style={vars} className={`grid gap-3 py-2 text-(--p-ink) ${cols}`}>
+    <ol style={vars} aria-busy={pending > 0} className={`grid gap-3 py-2 text-(--p-ink) ${cols}`}>
       {panels.map((p, i) => (
         <li key={i} className={`${card} flex flex-col overflow-hidden`}>
           {pictures && <Picture src={p.image} n={i + 1} />}
@@ -120,6 +123,26 @@ export function ProSteps({
                 “{p.bubble}”
               </p>
             )}
+          </div>
+        </li>
+      ))}
+      {Array.from({ length: pending }, (_, k) => (
+        // A step on its way: picture, numbered badge and lines as soft shimmering blocks.
+        <li key={`pending-${k}`} aria-hidden data-pending className={`${card} flex animate-pulse flex-col overflow-hidden motion-reduce:animate-none`}>
+          <div className="aspect-video border-b border-(--p-line) bg-(--p-soft)" />
+          {/* Same parts as a real card (title, caption, explain button, quote), so nothing jumps when it lands */}
+          <div className="grid gap-2.5 p-4">
+            <div className="flex items-center gap-2">
+              <span className="grid size-6 shrink-0 place-items-center rounded-full bg-(--p-line) text-xs font-semibold text-(--p-muted)">
+                {panels.length + k + 1}
+              </span>
+              <span className="h-4 w-1/2 rounded bg-(--p-line)" />
+            </div>
+            <span className="h-3 w-full rounded bg-(--p-soft)" />
+            <span className="h-3 w-full rounded bg-(--p-soft)" />
+            <span className="h-3 w-3/5 rounded bg-(--p-soft)" />
+            <span className="h-8 w-full rounded-md border border-(--p-line)" />
+            <span className="h-3 w-2/5 rounded bg-(--p-soft)" />
           </div>
         </li>
       ))}

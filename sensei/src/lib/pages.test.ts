@@ -1,7 +1,7 @@
 // Run: node --experimental-strip-types --test src/lib/pages.test.ts
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { paginate, rowSizes } from "./pages.ts";
+import { paginate, placeholders, rowSizes } from "./pages.ts";
 
 const sizes = (n: number, streaming: boolean) =>
   paginate(Array.from({ length: n }, (_, i) => i), streaming).map((p) => p.length);
@@ -21,4 +21,13 @@ test("streaming fills pages in order so arrived panels stay put", () => {
 
 test("row templates hold every panel", () => {
   for (let n = 1; n <= 6; n++) assert.equal(rowSizes(n).reduce((a, b) => a + b, 0), n);
+});
+
+test("placeholders hold the usual 8 slots while streaming, then one until the cap", () => {
+  assert.equal(placeholders(0, true), 8);
+  assert.equal(placeholders(3, true), 5);
+  assert.equal(placeholders(8, true), 1);
+  assert.equal(placeholders(11, true), 1);
+  assert.equal(placeholders(12, true), 0);
+  assert.equal(placeholders(3, false), 0);
 });

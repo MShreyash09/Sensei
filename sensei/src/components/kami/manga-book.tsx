@@ -4,11 +4,12 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 import { MangaPanels, type MangaPanel } from "@/components/kami/manga-panel";
-import { paginate, rowSizes } from "@/lib/pages";
+import { paginate, placeholders, rowSizes } from "@/lib/pages";
 
 /** Wide enough for two pages side by side. */
 const SPREAD_PX = 900;
 const BOOK_WIDTH = "min(1180px, calc(100cqw - 32px))";
+const PENDING: MangaPanel = { title: "", pending: true };
 
 /**
  * A manga book: panels laid out on pages of 4-6, read left to right. Two pages sit side by side as a spread when
@@ -30,7 +31,9 @@ export function MangaBook({ panels, streaming }: { panels: MangaPanel[]; streami
     return () => ro.disconnect();
   }, []);
 
-  const pages = paginate(panels, streaming);
+  // Empty slots for panels still on their way, so the page keeps its shape while it streams.
+  const slots = [...panels, ...Array.from({ length: placeholders(panels.length, streaming) }, () => PENDING)];
+  const pages = paginate(slots, streaming);
   const pictures = panels.some((p) => p.image);
   // Spreads start on an even page; clamp when the page count or view changes.
   const last = Math.max(0, pages.length - perView);
@@ -49,6 +52,7 @@ export function MangaBook({ panels, streaming }: { panels: MangaPanel[]; streami
       tabIndex={0}
       aria-roledescription="manga book"
       aria-label={`Manga, page ${start + 1} of ${pages.length}`}
+      aria-busy={streaming}
       onKeyDown={(e) => {
         if (e.key === "ArrowRight") go(1);
         if (e.key === "ArrowLeft") go(-1);

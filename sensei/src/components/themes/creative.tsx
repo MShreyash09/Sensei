@@ -375,9 +375,12 @@ const tilt = (i: number) => (((i * 37) % 5) - 2) * 0.7;
 export function CrePostcards({
   panels,
   perRow,
+  pending = 0,
 }: {
   panels: MangaPanel[];
   perRow: number;
+  /** Blank postcards for cards still being written. */
+  pending?: number;
 }) {
   const cols =
     perRow === 1
@@ -387,7 +390,7 @@ export function CrePostcards({
         : "sm:grid-cols-2";
   return (
     <div style={paper} className="py-3">
-      <ol className={`grid list-none gap-6 ${cols}`}>
+      <ol aria-busy={pending > 0} className={`grid list-none gap-6 ${cols}`}>
         {panels.map((p, i) => (
           <li
             key={i}
@@ -396,6 +399,24 @@ export function CrePostcards({
           >
             <Postcard p={p} n={i + 1} />
             <PanelHelp {...p} />
+          </li>
+        ))}
+        {Array.from({ length: pending }, (_, k) => (
+          // A postcard still being written: blank card, an empty stamp outline, a faint line of handwriting.
+          <li key={`pending-${k}`} aria-hidden data-pending style={{ rotate: `${tilt(panels.length + k)}deg` }}>
+            <div className="relative grid aspect-[4/3] w-full place-items-center rounded-sm border border-[#d8c6a6] bg-[#efe3c8] shadow-[3px_4px_10px_rgb(60_40_20/0.18)]">
+              <span className="absolute right-4 top-4 h-14 w-11 rounded-[3px] border-2 border-dashed border-[#b89a6e]" />
+              <span className="absolute inset-x-6 bottom-8 h-px bg-[#cbb48c]" />
+              <span className="absolute inset-x-6 bottom-14 h-px bg-[#cbb48c]" />
+              <span
+                className="animate-pulse text-2xl text-[#7a5c3e]/70 motion-reduce:animate-none"
+                style={{ fontFamily: HAND }}
+              >
+                writing…
+              </span>
+            </div>
+            {/* Where the real card's "Explain this panel" strip will sit, so the grid doesn't grow when it lands */}
+            <span className="mt-2 block h-8 rounded-sm border border-dashed border-[#d8c6a6]" />
           </li>
         ))}
       </ol>

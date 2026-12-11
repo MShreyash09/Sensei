@@ -24,3 +24,13 @@ export function rowSizes(n: number): number[] {
   const templates: Record<number, number[]> = { 1: [1], 2: [2], 3: [1, 2], 4: [2, 2], 5: [2, 1, 2], 6: [2, 2, 2] };
   return templates[n] ?? [];
 }
+
+/**
+ * Empty slots to draw after the panels that have arrived, while the answer streams: enough to show the
+ * usual 8 panels from the start (so the layout doesn't grow under the reader), then one "more coming" slot
+ * until the 12-panel cap. None once the answer is complete.
+ */
+export function placeholders(arrived: number, streaming: boolean): number {
+  if (!streaming || arrived >= 12) return 0;
+  return arrived < 8 ? 8 - arrived : 1;
+}

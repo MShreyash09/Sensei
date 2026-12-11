@@ -26,6 +26,7 @@ import { speak, stopSpeaking, useVoice } from "@/components/voice";
 import { ImpactFrame } from "@/components/kami/impact-frame";
 import { KanjiStamp } from "@/components/kami/kanji-stamp";
 import { MangaBook } from "@/components/kami/manga-book";
+import { placeholders } from "@/lib/pages";
 import type { MangaPanel } from "@/components/kami/manga-panel";
 import { SpeechBubble } from "@/components/kami/speech-bubble";
 import { SpeedLines } from "@/components/kami/speed-lines";
@@ -197,10 +198,11 @@ const MangaPage = defineComponent({
       .filter((p) => p?.title)
       .map((p) => ({ ...p, sfx: noKana(p.sfx) })) as MangaPanel[];
     const n = Math.min(Math.max(props.perRow ?? 2, 1), 3);
+    const pending = placeholders(panels.length, streaming);
     if (theme === "professional")
-      return <ProSteps panels={panels} perRow={n} />;
+      return <ProSteps panels={panels} perRow={n} pending={pending} />;
     if (theme === "creative")
-      return <CrePostcards panels={panels} perRow={n} />;
+      return <CrePostcards panels={panels} perRow={n} pending={pending} />;
     return <MangaBook panels={panels} streaming={streaming} />;
   },
 });
