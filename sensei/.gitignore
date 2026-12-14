@@ -51,3 +51,6 @@ next-env.d.ts
 
 # Built browser extension
 /extension/dist
+
+# Local video projects, recordings, renders and nested dependencies
+/demo-video/
