@@ -111,6 +111,14 @@ try {
     await inject();
     await check("manga");
     assert.equal(await page.locator(".print").count(), 4);
+    const toggle = page.getByRole("button", { name: "Color manga" });
+    assert.equal(await toggle.getAttribute("aria-pressed"), "false");
+    const first = page.locator(".print").first();
+    const source = await first.getAttribute("data-source");
+    await toggle.click();
+    assert.equal(await page.locator(".print.colored").count(), 4);
+    assert.equal(await first.getAttribute("data-source"), source);
+    assert.match(await first.locator(".scene").evaluate(el => getComputedStyle(el).backgroundImage), /linear-gradient/);
     await click("Fullscreen");
     await page.locator(".immersive").waitFor();
     await page.waitForFunction(
@@ -121,9 +129,13 @@ try {
     assert.equal(await page.locator(".line").isVisible(), false);
     await click("Journal");
     await page.locator(".journal.immersive").waitFor();
+    assert.equal(await toggle.count(), 0);
     await click("Exit fullscreen");
     await page.waitForFunction(() => !document.fullscreenElement);
     await click("Manga");
+    assert.equal(await toggle.getAttribute("aria-pressed"), "true");
+    await toggle.click();
+    assert.equal(await page.locator(".print.colored").count(), 0);
     if (process.env.INK_PREVIEW && width === 1440)
       await page.screenshot({ path: "preview.png", animations: "disabled" });
     const line = page.getByRole("slider");

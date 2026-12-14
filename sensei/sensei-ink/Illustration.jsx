@@ -1,3 +1,4 @@
+import { ColorInk, palette } from "./palette";
 import React, { useId, useRef, useState, useEffect } from "react";
 import portraits from "./guides.webp?inline";
 import { drawingRequest, parseDrawings, guideFor, roles } from "./art";
@@ -42,27 +43,7 @@ export function Figure({ item, mode }) {
 export function Illustration({ image, mode, active }) {
   const id = useId().replace(/[^a-z0-9]/gi, "");
   const manga = mode === "manga";
-  const colors = manga
-    ? [
-        "#111016",
-        "#fff",
-        "url(#dots" + id + ")",
-        "#414144",
-        "#ddd",
-        "#aaa",
-        "#777",
-        "#333",
-      ]
-    : [
-        "#4a342a",
-        "#fff4d3",
-        "#89a86c",
-        "#d75236",
-        "#efb747",
-        "#6099bc",
-        "#dc887b",
-        "#2a7879",
-      ];
+  const colors = palette(mode, React.useContext(ColorInk), id);
   return (
     <svg
       className="inkArt"

@@ -1,3 +1,4 @@
+import { ColorInk } from "./palette";
 import { Figure, Guide, useDrawings } from "./Illustration";
 import React, {
   useEffect,
@@ -48,7 +49,12 @@ function Print({ item, index, mode, trace }) {
   const journal = mode === "journal";
   const number = String(index + 1).padStart(2, "0");
   return (
-    <section className={"print " + mode} data-source={item.source.id}>
+    <section
+      className={
+        "print " + mode + (React.useContext(ColorInk) ? " colored" : "")
+      }
+      data-source={item.source.id}
+    >
       <button
         className="face"
         aria-expanded={back}
@@ -225,6 +231,7 @@ function Ink({ page, close, host }) {
     document.addEventListener("fullscreenchange", sync);
     return () => document.removeEventListener("fullscreenchange", sync);
   }, [host]);
+  const [color, setColor] = useState(false);
   const [mode, setMode] = useState("manga");
   const [width, setWidth] = useState(innerWidth);
   const [fraction, setFraction] = useState(innerWidth < 700 ? 0 : 0.46);
@@ -409,6 +416,17 @@ function Ink({ page, close, host }) {
           {m === "manga" ? "Manga" : "Journal"}
         </button>
       ))}
+      {mode === "manga" && (
+        <button
+          className="color-toggle"
+          aria-label="Color manga"
+          aria-pressed={color}
+          title={color ? "Switch to black and white" : "Switch to color"}
+          onClick={() => setColor((value) => !value)}
+        >
+          {color ? "Color" : "B&W"}
+        </button>
+      )}
       {!inline && (
         <button
           className="expand"
@@ -449,10 +467,12 @@ function Ink({ page, close, host }) {
     <>
       {inline ? (
         <>
-          <Inline
-            {...{ items, mode, trace, point }}
-            selection={page.selection}
-          />
+          <ColorInk.Provider value={mode === "manga" && color}>
+            <Inline
+              {...{ items, mode, trace, point }}
+              selection={page.selection}
+            />
+          </ColorInk.Provider>
           <nav className="floating">{controls}</nav>
         </>
       ) : (
@@ -513,7 +533,9 @@ function Ink({ page, close, host }) {
                 )}
               </div>
             </header>
-            <Book key={mode + !!ai} {...{ items, mode, trace }} />
+            <ColorInk.Provider value={mode === "manga" && color}>
+              <Book key={mode + !!ai} {...{ items, mode, trace }} />
+            </ColorInk.Provider>
           </main>
           <div
             hidden={full}

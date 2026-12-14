@@ -1,3 +1,4 @@
+import { ColorInk } from "./palette";
 import { useTurn } from "./useTurn";
 import { Figure, Guide } from "./Illustration";
 import { Note, usePaperFonts } from "./Journal";
@@ -14,7 +15,12 @@ function Frame({ item, index, trace }) {
       ? item.caption
       : item.title);
   return (
-    <section className="print manga" data-source={item.source.id}>
+    <section
+      className={
+        React.useContext(ColorInk) ? "print manga colored" : "print manga"
+      }
+      data-source={item.source.id}
+    >
       <button className="face" aria-expanded={back} onClick={() => turn(!back)}>
         {back ? (
           <span className="detail">

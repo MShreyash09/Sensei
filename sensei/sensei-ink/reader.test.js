@@ -137,3 +137,14 @@ test("diagram markers are validated, spaced and safe to parse twice", () => {
   assert.deepEqual(parse({ ...image, kind: "character" }).labels, []);
   assert.equal(parse({ ...image, guide: "untrusted" }).guide, "general");
 });
+
+test("color changes manga pigments only and restores the original screentone", async () => {
+  const {palette} = await import("./palette.js");
+  const bw = palette("manga", false, "panel");
+  const color = palette("manga", true, "panel");
+  assert.equal(bw[2], "url(#dotspanel)");
+  assert.equal(color.length, bw.length);
+  assert.equal(color[5], "#4093ed");
+  assert.deepEqual(palette("journal", true), palette("journal", false));
+  assert.deepEqual(palette("manga", false, "panel"), bw);
+});

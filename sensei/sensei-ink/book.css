@@ -663,3 +663,39 @@
     padding: 6px 5px;
   }
 }
+
+nav .color-toggle::before {
+  content: "";
+  display: inline-block;
+  vertical-align: -2px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  margin-right: 5px;
+  background: conic-gradient(#ff5454, #ffe35e, #48d7ad, #5688ff, #ff5454);
+}
+.print.colored {
+  --wash: linear-gradient(145deg, #65c9ff, #e4faff 56%, #ff9c76);
+}
+.print.colored:nth-child(even) {
+  --wash: linear-gradient(125deg, #ffba57, #fff4be 48%, #ff80a5);
+}
+.print.colored:nth-child(3n) {
+  --wash: linear-gradient(145deg, #ae96ff, #ffdfef 57%, #60ded3);
+}
+.colored .scene, .colored .art {
+  background: radial-gradient(#25255430 1px, transparent 1px) 0 0/5px 5px, var(--wash);
+}
+.colored .drawing, .colored .rays {
+  mix-blend-mode: multiply;
+}
+.colored .specialist {
+  filter: none;
+}
+.colored .caption, .colored .narrator {
+  background: #fff2b6;
+  color: #17132a;
+}
+.print.manga:not(.colored) .portrait {
+  filter: grayscale(1);
+}
