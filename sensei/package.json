@@ -11,8 +11,7 @@
     "start": "next start",
     "deploy": "openui deploy",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit",
-    "build:ext": "vite build -c extension/vite.config.mts --mode content && vite build -c extension/vite.config.mts --mode background"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.119",

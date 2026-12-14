@@ -1,6 +1,0 @@
-node_modules/
-dist/
-*.zip
-
-# Local screenshots and oversized branding originals. Keep bundled art and public icons.
-/*.png
