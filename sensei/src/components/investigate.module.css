@@ -1,0 +1,98 @@
+.desk {
+  margin: 18px 0;
+  border: 2px solid #231e30;
+  background: #fffaf0;
+  color: #231e30;
+  border-radius: 13px;
+  overflow: hidden;
+  font: 16px/1.5 system-ui;
+  text-align: left;
+  box-shadow: 3px 4px #231e30;
+  overflow-wrap: anywhere;
+}
+.desk button {
+  font: bold 15px system-ui;
+  padding: 12px;
+  background: #282436;
+  color: white;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.desk .head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  width: 100%;
+  font-size: 18px;
+  text-align: left;
+  background: #ffd777;
+  color: #231e30;
+  border-radius: 0;
+}
+.head span {
+  font: bold 14px monospace;
+  align-self: center;
+}
+.body {
+  padding: 18px;
+}
+.body textarea {
+  font: 600 19px/1.4 Georgia;
+  color: inherit;
+  background: white;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #978a7b;
+  border-radius: 6px;
+  min-height: 108px;
+  resize: vertical;
+}
+.body p {
+  margin: 10px 0;
+  font-size: 14px;
+}
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(98px, 1fr));
+  gap: 6px;
+  margin: 14px 0;
+}
+.tabs button {
+  padding: 10px 4px;
+  background: #eee9dd;
+  color: inherit;
+}
+.tabs button[aria-pressed="true"] {
+  background: #282436;
+  color: white;
+}
+.body small {
+  display: block;
+  font: 12px/1.6 monospace;
+}
+.body article {
+  padding: 16px;
+  border-left: 5px solid #13846f;
+  background: #def6ec;
+  border-radius: 6px;
+}
+.body h3 {
+  font: bold 26px Georgia;
+  margin: 4px 0;
+}
+.body h4 {
+  margin: 16px 0 6px;
+  font-weight: bold;
+}
+.body details {
+  padding: 10px 0;
+  border-bottom: 1px solid #ddd2bc;
+}
+.body summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.body a {
+  color: #136456;
+  text-decoration: underline;
+}

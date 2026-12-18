@@ -3,6 +3,7 @@
  * The base answer library, extended with Kami UI's manga components so Sensei answers as a manga chapter.
  */
 "use client";
+import {Investigate} from "@/components/investigate";
 
 import { useEffect, useId, useRef, useState } from "react";
 import {
@@ -290,7 +291,7 @@ const KeyTakeaway = defineComponent({
       </>
     );
     const check = checkSchema.safeParse(props.check);
-    return <>{takeaway}{check.success && <UnderstandingCheck key={check.data.question} check={check.data} />}</>;
+    return <>{takeaway}{!streaming && <Investigate key={props.text} text={props.text}/>}{check.success && <UnderstandingCheck key={check.data.question} check={check.data} />}</>;
 
   },
 });
