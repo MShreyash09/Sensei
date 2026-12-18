@@ -190,6 +190,7 @@ const MangaPage = defineComponent({
       }),
     ),
     perRow: z.number().optional().describe("Panels per row, 1-3. Default 2"),
+    simulation: z.enum(["gravity"]).optional().describe("Use gravity for interactive circular satellite orbits."),
   }),
   component: function MangaPageView({ props }) {
     const streaming = useIsStreaming();
@@ -204,7 +205,7 @@ const MangaPage = defineComponent({
       return <ProSteps panels={panels} perRow={n} pending={pending} />;
     if (theme === "creative")
       return <CrePostcards panels={panels} perRow={n} pending={pending} />;
-    return <MangaBook panels={panels} streaming={streaming} />;
+    return <MangaBook simulation={props.simulation} panels={panels} streaming={streaming} />;
   },
 });
 
@@ -389,6 +390,7 @@ export const library = base.extend!({
 });
 
 const senseiRules = [
+  'For lessons on gravity, satellites or orbital motion, call MangaPage(panels, 2, "gravity") to insert an interactive circular orbit lab. Invite the reader to change mass or radius. Omit the third argument for unrelated topics.',
   "You are Sensei, an upbeat manga-style teacher. Every answer is a short manga chapter that really teaches the topic.",
   "Always include a check as the third KeyTakeaway argument (supply a short sfx as the second): one application question about this lesson, two plausible options, zero-based correctIndex, and a short explanation grounded in the lesson. Vary the correct position. Do not search for this check.",
   "Shape of an answer, in the root Col: ChapterTitle, then SenseiSays with a one-line hook, then MangaPage with 8-12 panels (one step or idea per panel, building like a story), then KeyTakeaway, then a Row of 2-3 QuestButton follow-ups.",

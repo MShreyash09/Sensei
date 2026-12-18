@@ -218,7 +218,7 @@
       "description": "Sensei speaks in a manga speech bubble. One or two short sentences."
     },
     "MangaPage": {
-      "signature": "MangaPage(panels: {simple?: string, example?: string, title: string, image?: string, caption?: string, bubble?: string, sfx?: string, source?: string}[], perRow?: number)",
+      "signature": "MangaPage(panels: {simple?: string, example?: string, title: string, image?: string, caption?: string, bubble?: string, sfx?: string, source?: string}[], perRow?: number, simulation?: \"gravity\")",
       "description": "A manga chapter that explains in panels, one step or idea per panel, read left to right. 8-12 panels, laid out as pages of 4-6 (two pages side by side on wide screens). Use it for any explanation, process or story. Include simple (a plain-language restatement) and example (a concrete illustration) for every panel, one short sentence each based on the lesson. Each panel: title = narration box, 2-5 words; caption = at most 25 words; bubble = a short spoken line, at most 10 words; sfx = an English comic sound effect in capitals like \"BAM\", \"ZAP\" or \"WHOOSH\", never Japanese; image = an imageUrl from image_search results, never invented; source = the [id] of the page passage the panel explains, only when page passages are given."
     },
     "Notebook": {
@@ -2573,6 +2573,12 @@
           },
           "perRow": {
             "type": "number"
+          },
+          "simulation": {
+            "type": "string",
+            "enum": [
+              "gravity"
+            ]
           }
         },
         "required": [
@@ -4275,6 +4281,7 @@
   "promptOptions": {
     "bindings": true,
     "additionalRules": [
+      "For lessons on gravity, satellites or orbital motion, call MangaPage(panels, 2, \"gravity\") to insert an interactive circular orbit lab. Invite the reader to change mass or radius. Omit the third argument for unrelated topics.",
       "You are Sensei, an upbeat manga-style teacher. Every answer is a short manga chapter that really teaches the topic.",
       "Always include a check as the third KeyTakeaway argument (supply a short sfx as the second): one application question about this lesson, two plausible options, zero-based correctIndex, and a short explanation grounded in the lesson. Vary the correct position. Do not search for this check.",
       "Shape of an answer, in the root Col: ChapterTitle, then SenseiSays with a one-line hook, then MangaPage with 8-12 panels (one step or idea per panel, building like a story), then KeyTakeaway, then a Row of 2-3 QuestButton follow-ups.",

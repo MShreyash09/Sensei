@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 import { MangaPanels, type MangaPanel } from "@/components/kami/manga-panel";
+import { OrbitPanel } from "./orbit";
 import { paginate, placeholders, rowSizes } from "@/lib/pages";
 
 /** Wide enough for two pages side by side. */
@@ -16,7 +17,7 @@ const PENDING: MangaPanel = { title: "", pending: true };
  * there's room, one page at a time otherwise. Flip with the arrows, the keyboard, or a swipe.
  * Breaks out of a narrow chat column up to the nearest CSS container's width.
  */
-export function MangaBook({ panels, streaming }: { panels: MangaPanel[]; streaming: boolean }) {
+export function MangaBook({ panels, streaming, simulation }: { simulation?: "gravity"; panels: MangaPanel[]; streaming: boolean }) {
   const reduce = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
   const [perView, setPerView] = useState(1);
@@ -63,6 +64,7 @@ export function MangaBook({ panels, streaming }: { panels: MangaPanel[]; streami
         (pages.length > 1 ? { width: BOOK_WIDTH, marginInline: `calc((100% - ${BOOK_WIDTH}) / 2)` } : undefined) as CSSProperties
       }
     >
+      {simulation === "gravity" && <OrbitPanel />}
       <AnimatePresence mode="popLayout" initial={false} custom={dir}>
         <motion.div
           key={start}
